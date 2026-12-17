@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Impôt 2026">
+<meta name="theme-color" content="#F4F5F7">
+<title>Calcul impôt sur le revenu 2026</title>
+<style>
+html,body{margin:0;background:#F4F5F7;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+a{color:#1D4ED8}
+button,input{font-family:inherit;cursor:pointer}
+input{cursor:text}
+button{-webkit-tap-highlight-color:transparent}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+<div id="root" style="width:100%;max-width:520px;margin:0 auto;height:100vh;height:100dvh;box-sizing:border-box;background:#F4F5F7;color:#0F172A;display:flex;flex-direction:column">
+
+  <sc-if value="{{inWizard}}">
+    <div style="padding:22px 20px 10px;display:flex;align-items:center;gap:10px">
+      <button data-on-click="{{prev}}" aria-label="Étape précédente" style="width:44px;height:44px;border-radius:12px;border:1px solid #CBD5E1;background:#FFFFFF;color:#0F172A;display:flex;align-items:center;justify-content:center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:12px;color:#475569">{{stepLabel}}</span>
+        <div style="height:6px;border-radius:3px;background:#E2E8F0"><div style="height:6px;border-radius:3px;background:#1D4ED8;width:{{progress}}"></div></div>
+      </div>
+    </div>
+    <div style="flex:1;overflow:auto;padding:6px 20px 16px;display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;font-weight:600;color:#1D4ED8">{{title}}</span>
+        <h1 style="margin:0;font-size:23px;line-height:1.25;font-weight:700">{{question}}</h1>
+        <sc-if value="{{hasHelp}}">
+          <span style="font-size:13px;color:#475569;line-height:1.45">{{help}}</span>
+        </sc-if>
+      </div>
+      <sc-if value="{{hasGate}}">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+          <button data-on-click="{{gateYes}}" style="{{yesStyle}}">Oui</button>
+          <button data-on-click="{{gateNo}}" style="{{noStyle}}">Non</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{showFields}}">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <sc-for list="{{fields}}" as="f">
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+                <label for="{{f.id}}" style="{{f.labelStyle}}">{{f.label}}</label>
+                <sc-if value="{{f.hasEx}}">
+                  <button data-on-click="{{f.toggleEx}}" aria-expanded="{{f.exOpen}}" style="flex:none;border:1px solid #BFDBFE;background:#EFF6FF;color:#1D4ED8;border-radius:999px;padding:6px 10px;min-height:32px;font-size:12px;font-weight:600">{{f.exLabel}}</button>
+                </sc-if>
+              </div>
+              <sc-if value="{{f.exOpen}}">
+                <div style="background:#FFFFFF;border:1px solid #BFDBFE;border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.5;color:#1E3A8A">{{f.ex}}</div>
+              </sc-if>
+              <sc-if value="{{f.isNumber}}">
+                <input id="{{f.id}}" inputMode="decimal" value="{{f.value}}" data-on-change="{{f.onChange}}" placeholder="0" style="box-sizing:border-box;width:100%;border:1px solid #CBD5E1;border-radius:12px;padding:13px 14px;font-size:17px;background:#FFFFFF;color:#0F172A">
+              </sc-if>
+              <sc-if value="{{f.isText}}">
+                <input id="{{f.id}}" value="{{f.value}}" data-on-change="{{f.onChange}}" placeholder="Par exemple : Portugal" style="box-sizing:border-box;width:100%;border:1px solid #CBD5E1;border-radius:12px;padding:13px 14px;font-size:17px;background:#FFFFFF;color:#0F172A">
+              </sc-if>
+              <sc-if value="{{f.isInfo}}">
+                <div style="background:#ECFDF5;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.45;color:#065F46">{{f.text}}</div>
+              </sc-if>
+              <sc-if value="{{f.isChoice}}">
+                <div style="display:flex;flex-wrap:wrap;gap:8px">
+                  <sc-for list="{{f.options}}" as="o">
+                    <button data-on-click="{{o.pick}}" style="{{o.style}}">{{o.label}}</button>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{f.hasHint}}">
+                <span style="font-size:12.5px;color:#1D4ED8;line-height:1.4;display:flex;gap:6px;align-items:flex-start"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M4 4h16v16H4z"/><path d="M8 12l3 3 5-6"/></svg>{{f.hint}}</span>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{hasStepHint}}">
+        <div style="background:#ECFDF5;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.45;color:#065F46">{{stepHint}}</div>
+      </sc-if>
+      <div style="background:#EEF2FF;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#1E3A8A">
+        <span>Solde estimé à ce stade</span><b style="font-size:16px">{{estimate}}</b>
+      </div>
+    </div>
+    <div style="padding:12px 20px 26px;display:flex;flex-direction:column;gap:8px">
+      <button data-on-click="{{next}}" style="width:100%;border:0;border-radius:14px;padding:16px;font-size:16px;font-weight:600;background:#1D4ED8;color:#FFFFFF">{{nextLabel}}</button>
+      <sc-if value="{{canBackToOverview}}">
+        <button data-on-click="{{toOverview}}" style="width:100%;border:1px solid #CBD5E1;border-radius:14px;padding:14px;font-size:15px;font-weight:600;background:#FFFFFF;color:#0F172A">Retour à la synthèse</button>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{inOverview}}">
+    <div style="padding:26px 20px 8px;display:flex;flex-direction:column;gap:2px">
+      <span style="font-size:13px;color:#475569">Synthèse · impôt 2026 sur les revenus 2025</span>
+      <h1 style="margin:0;font-size:26px;font-weight:700">{{secName}}</h1>
+    </div>
+    <div style="flex:1;overflow:auto;padding:10px 20px 16px;display:flex;flex-direction:column;gap:14px">
+      <div style="background:#0F172A;color:#FFFFFF;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;color:#CBD5E1">{{cardLabel}}</span>
+        <span style="font-size:36px;font-weight:700;letter-spacing:-1px">{{cardValue}}</span>
+        <span style="font-size:13px;color:#CBD5E1;line-height:1.45">{{cardSub}}</span>
+      </div>
+      <sc-if value="{{hasAlerts}}">
+        <div style="background:#FFF7ED;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+          <b style="font-size:14px;color:#7C2D12">À vérifier</b>
+          <sc-for list="{{alerts}}" as="a">
+            <span style="font-size:13px;color:#7C2D12;line-height:1.45">• {{a.text}}</span>
+          </sc-for>
+        </div>
+      </sc-if>
+      <div style="background:#FFFFFF;border-radius:16px;padding:4px 16px;display:flex;flex-direction:column">
+        <sc-for list="{{lines}}" as="l">
+          <sc-if value="{{l.isHeading}}">
+            <div style="padding:14px 0 6px;font-size:13px;font-weight:700;color:#1D4ED8">{{l.label}}</div>
+          </sc-if>
+          <sc-if value="{{l.isLine}}">
+            <div style="display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #E2E8F0;font-size:14px"><span>{{l.label}}</span><b style="white-space:nowrap">{{l.value}}</b></div>
+          </sc-if>
+        </sc-for>
+      </div>
+      <button data-on-click="{{edit}}" style="width:100%;border:1px solid #CBD5E1;border-radius:14px;padding:14px;font-size:15px;font-weight:600;background:#FFFFFF;color:#1D4ED8">{{editLabel}}</button>
+      <sc-if value="{{isResTab}}">
+        <button data-on-click="{{reset}}" style="width:100%;border:0;border-radius:14px;padding:12px;font-size:14px;background:transparent;color:#B91C1C">Effacer toutes mes réponses</button>
+      </sc-if>
+      <span style="font-size:12px;color:#475569;line-height:1.5">{{rulesLabel}}. Estimation qui ne remplace pas le simulateur officiel de impots.gouv.fr.</span>
+    </div>
+    <nav style="background:#FFFFFF;border-top:1px solid #E2E8F0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 4px 22px">
+      <sc-for list="{{tabs}}" as="t">
+        <button data-on-click="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+      </sc-for>
+    </nav>
+  </sc-if>
+</div>
+</template>
+<script>
+
+class DCLogic{constructor(p){this.props=p||{};}
+ setState(s){Object.assign(this.state,s);App.render();}}
+const App={
+ get(ctx,path){return path.split('.').reduce((o,k)=>o==null?undefined:o[k],ctx);},
+ hole(ctx,s){return s.replace(/\{\{\s*([\w.]+)\s*\}\}/g,(m,p)=>{const v=App.get(ctx,p);return v==null?'':String(v);});},
+ whole(s){const m=/^\{\{\s*([\w.]+)\s*\}\}$/.exec(s.trim());return m?m[1]:null;},
+ build(node,ctx,out){
+  if(node.nodeType===3){out.push(document.createTextNode(App.hole(ctx,node.nodeValue)));return;}
+  if(node.nodeType!==1)return;
+  const tag=node.tagName.toLowerCase();
+  if(tag==='sc-if'){if(App.get(ctx,App.whole(node.getAttribute('value'))))node.childNodes.forEach(c=>App.build(c,ctx,out));return;}
+  if(tag==='sc-for'){const list=App.get(ctx,App.whole(node.getAttribute('list')))||[],as=node.getAttribute('as');
+   list.forEach(it=>{const c2=Object.assign({},ctx,{[as]:it});node.childNodes.forEach(c=>App.build(c,c2,out));});return;}
+  const svg=tag==='svg'||ctx.__svg;const el=svg?document.createElementNS('http://www.w3.org/2000/svg',node.tagName):document.createElement(tag);if(svg&&!ctx.__svg)ctx=Object.assign({},ctx,{__svg:true});
+  for(const a of node.attributes){
+   if(a.name==='data-on-click'){const f=App.get(ctx,App.whole(a.value));if(typeof f==='function')el.addEventListener('click',f);continue;}
+   if(a.name==='data-on-change'){const f=App.get(ctx,App.whole(a.value));if(typeof f==='function')el.addEventListener('input',f);continue;}
+   const p=App.whole(a.value);
+   if(p){const v=App.get(ctx,p);if(v===false||v==null){if(a.name!=='aria-expanded')continue;}
+    if(a.name==='value'){el.value=v==null?'':String(v);el.setAttribute('value',el.value);continue;}
+    el.setAttribute(a.name,String(v));}
+   else el.setAttribute(a.name,App.hole(ctx,a.value));}
+  const kids=[];node.childNodes.forEach(c=>App.build(c,ctx,kids));kids.forEach(k=>el.appendChild(k));out.push(el);},
+ render(){if(!App.c)return;
+  const act=document.activeElement,id=act&&act.id,ss=act&&act.selectionStart,se=act&&act.selectionEnd;
+  const scr=[...document.querySelectorAll('#root [data-scroll]')].map(e=>e.scrollTop);
+  const out=[];App.tpl.content.childNodes.forEach(c=>App.build(c,App.c.renderVals(),out));
+  App.host.replaceChildren(...out);
+  App.host.querySelectorAll('#root > div, #root > div > div').forEach(e=>{if(getComputedStyle(e).overflowY==='auto')e.setAttribute('data-scroll','');});
+  if(id){const n=document.getElementById(id);if(n){n.focus();try{n.setSelectionRange(ss,se);}catch(e){}}}
+  if(App.c.componentDidUpdate&&App.ready)App.c.componentDidUpdate();},
+ start(){App.tpl=document.getElementById('tpl');App.host=document.getElementById('app');
+  App.c=new Component({});App.render();
+  const oldStep=()=>App.c.state.step+'|'+App.c.state.tab+'|'+App.c.state.inOv;
+  if(App.c.componentDidMount)App.c.componentDidMount();App.ready=true;App.render();}
+};
+
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { step: 0, v: {}, tab: 'res', edited: false }; }
+  componentDidMount() { try { const s = window.localStorage.getItem('impot2026-general-v1'); if (s) { const o = JSON.parse(s); this.setState({ v: o.v || {}, step: o.step || 0, tab: o.tab || 'res', edited: !!o.edited }); } } catch (e) {} }
+  componentDidUpdate() { try { window.localStorage.setItem('impot2026-general-v1', JSON.stringify({ v: this.state.v, step: this.state.step, tab: this.state.tab, edited: this.state.edited })); } catch (e) {} }
+  raw(k, d) { const x = this.state.v[k]; return x === undefined ? d : x; }
+  n(k) { const x = this.state.v[k]; if (x === undefined || x === '') return 0; const y = parseFloat(String(x).replace(/[\s\u00a0\u202f€]/g, '').replace(',', '.')); return isNaN(y) ? 0 : y; }
+  yes(k) { return this.raw(k) === 'oui'; }
+  put(k, x) { this.setState({ v: Object.assign({}, this.state.v, { [k]: x }) }); }
+  eur(x) { return (x < 0 ? '− ' : '') + Math.round(Math.abs(x)).toLocaleString('fr-FR') + ' €'; }
+  pct(x) { return (x * 100).toFixed(1).replace('.', ',') + ' %'; }
+  sit() { return this.raw('sit', 'seul'); }
+  mthTxt(m) { return { te: 'exonéré, compté pour le taux', cif: 'crédit égal à l\u2019impôt français', cie: 'crédit égal à l\u2019impôt étranger', sans: 'sans convention', imp: 'imposable en France' }[m] || ''; }
+  couple() { return this.sit() === 'couple'; }
+  has(k) { return this.yes('inc_' + k); }
+  num(id, label) { return { kind: 'number', id: id, label: label }; }
+  ch(id, label, opts, def) { return { kind: 'choice', id: id, label: label, opts: opts, def: def }; }
+  norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, ''); }
+  ctry(name) {
+    // Brochure IR 2026, tableau 1 (salaires) : méthode d'élimination de la double imposition par pays
+    if (!this._c) {
+      const cif = 'Afrique du Sud,Albanie,Algérie,Allemagne,Andorre,Argentine,Arménie,Australie,Autriche,Azerbaïdjan,Bahreïn,Botswana,Bulgarie,Cameroun,Canada,Québec,Chili,Chine,Congo,Corée du Sud,Côte d\u2019Ivoire,Croatie,Égypte,Émirats arabes unis,Équateur,Espagne,Estonie,États-Unis,Éthiopie,Gabon,Géorgie,Ghana,Guinée,Hong Kong,Inde,Islande,Israël,Italie,Japon,Kazakhstan,Kenya,Koweït,Lettonie,Libye,Lituanie,Luxembourg,Macédoine,Malte,Mexique,Mongolie,Namibie,Nigéria,Norvège,Oman,Ouzbékistan,Pakistan,Panama,Qatar,République tchèque,Royaume-Uni,Russie,Saint-Martin,Sénégal,Slovénie,Suède,Suisse,Syrie,Taïwan,Ukraine,Venezuela,Viêt Nam,Zimbabwe'.split(',');
+      const te = 'Arabie saoudite,Bangladesh,Belgique,Bénin,Biélorussie,Bosnie-Herzégovine,Brésil,Burkina Faso,Chypre,Finlande,Grèce,Hongrie,Indonésie,Iran,Irlande,Jordanie,Kirghizistan,Kosovo,Liban,Madagascar,Malaisie,Malawi,Mali,Maroc,Maurice,Mauritanie,Monténégro,Niger,Nouvelle-Calédonie,Nouvelle-Zélande,Pays-Bas,Philippines,Pologne,Portugal,République centrafricaine,Roumanie,Saint-Pierre-et-Miquelon,Serbie,Singapour,Slovaquie,Sri Lanka,Thaïlande,Togo,Trinité-et-Tobago,Tunisie,Turkménistan,Zambie'.split(',');
+      const al = { usa: 'États-Unis', us: 'États-Unis', etatsunisdamerique: 'États-Unis', amerique: 'États-Unis', uk: 'Royaume-Uni', angleterre: 'Royaume-Uni', grandebretagne: 'Royaume-Uni', ecosse: 'Royaume-Uni', coree: 'Corée du Sud', tchequie: 'République tchèque', hollande: 'Pays-Bas', emirats: 'Émirats arabes unis', dubai: 'Émirats arabes unis', vietnam: 'Viêt Nam', macedoinedunord: 'Macédoine', ilemaurice: 'Maurice', bielorussie: 'Biélorussie', belarus: 'Biélorussie' };
+      this._c = {}; cif.forEach((x) => { this._c[this.norm(x)] = { m: 'cif', d: x }; }); te.forEach((x) => { this._c[this.norm(x)] = { m: 'te', d: x }; });
+      Object.keys(al).forEach((k) => { this._c[k] = this._c[this.norm(al[k])]; });
+    }
+    const k = this.norm(name); if (!k) return { m: 'none', d: '' };
+    return this._c[k] || { m: 'unk', d: name };
+  }
+  infoLoy(c) {
+    if (c.m === 'none') return 'Tapez le nom du pays où se trouve le bien.';
+    if (c.m === 'unk') return 'Pays absent de la liste des conventions fiscales : choisissez la méthode ci-dessous (notice 2047).';
+    return 'Convention avec : ' + c.d + '. Ces loyers comptent pour le taux, sans impôt français en plus. ' + (this.norm(c.d) === 'portugal' ? 'À déclarer case 4EB si vous prenez le forfait de 30 %, ou case 4EA si vous déduisez vos vraies charges.' : 'Selon la convention : case 4EB (forfait) ou 4EA (vraies charges), ou bien 4BK/4BL avec 8TK. L\u2019impôt calculé est le même.');
+  }
+  infoRev(c, t) {
+    if (t === 'priv') return 'Pension privée : en général imposable seulement en France, où vous résidez. Si le pays a retenu un impôt, il faut en demander le remboursement à ce pays.';
+    if (c.m === 'none') return 'Tapez le nom du pays qui verse ce revenu.';
+    if (c.m === 'unk') return 'Pays absent de la liste des conventions fiscales : choisissez la méthode ci-dessous (notice 2047).';
+    return 'Convention avec : ' + c.d + '. ' + (c.m === 'cif' ? 'Revenu imposable avec un crédit égal à l\u2019impôt français : il compte pour le taux, sans impôt en plus.' : 'Revenu exonéré en France, compté pour le taux.');
+  }
+  mths() { return [['Pas imposés en France, mais ils font monter le taux', 'te'], ['Imposés en France, mais l\u2019impôt correspondant est annulé', 'cif'], ['Imposés en France, moins l\u2019impôt payé là-bas', 'cie'], ['Pas d\u2019accord fiscal avec ce pays', 'sans']]; }
+
+  steps() {
+    const c = this.couple(), decl = c ? [1, 2] : [1], yn = [['Oui', 'oui'], ['Non', 'non']], s = [];
+    const grp = (g, label, opts) => ({ kind: 'multi', id: 'inc' + g, key: 'inc', label: label, opts: opts });
+    s.push({ sec: 'rev', title: 'Pour commencer', q: 'Quels types de revenus avez-vous perçus en 2025 ?', help: 'Touchez tout ce qui vous concerne, dans chaque groupe : seules les questions utiles seront posées.', fields: [
+      grp('T', 'Travail et retraite', [['Salaires', 'sal'], ['Retraites', 'ret'], ['Revenu exceptionnel (prime de départ…)', 'exc']]),
+      grp('I', 'Activité à votre compte', [['Auto-entreprise', 'micro'], ['Entreprise au régime réel', 'pro'], ['Agriculture (micro-BA)', 'ba']]),
+      grp('L', 'Immobilier', [['Location vide en France', 'fon'], ['Location meublée', 'lmnp'], ['Vente d\u2019un bien immobilier', 'pvi']]),
+      grp('E', 'Épargne et investissements', [['Actions, épargne, cryptos, assurance-vie', 'cap']]),
+      grp('X', 'Revenus venant de l\u2019étranger', [['Loyers à l\u2019étranger', 'etr'], ['Salaires ou retraites de l\u2019étranger', 'etr2']])] });
+    const f1 = [this.ch('sit', 'Situation familiale', [['Célibataire, divorcé(e)', 'seul'], ['Veuf, veuve', 'veuf'], ['Marié(e) ou pacsé(e)', 'couple']], 'seul'), this.num('enf', 'Enfants à votre charge exclusive ou principale (y compris majeurs rattachés)'), this.num('alt', 'Enfants en garde alternée')];
+    if (this.sit() === 'seul' && this.n('enf') + this.n('alt') > 0) f1.push(this.ch('iso', 'Vivez-vous seul(e) avec vos enfants (case T) ?', yn));
+    if (['fon', 'lmnp', 'etr', 'cap', 'pvi'].some((k) => this.has(k))) f1.push(this.ch('ss', 'Où êtes-vous affilié(e) à l\u2019assurance maladie ?', [['En France', 'fr'], ['Dans un autre pays de l\u2019UE, de l\u2019EEE ou en Suisse', 'eee'], ['Dans un pays hors d\u2019Europe', 'hors']], 'fr'));
+    s.push({ sec: 'rev', title: 'Revenus · foyer', q: 'Votre situation familiale', fields: f1 });
+    const f2 = [this.ch('inv1', 'Déclarant 1 : carte d\u2019invalidité (CMI) ou pension d\u2019invalidité d\u2019au moins 40 % ?', yn)];
+    if (c) f2.push(this.ch('inv2', 'Déclarant 2 : carte d\u2019invalidité ou pension d\u2019au moins 40 % ?', yn));
+    f2.push(this.ch('ac', 'Plus de 74 ans et carte du combattant (ou veuf, veuve d\u2019ancien combattant) ?', yn), this.num('enfinv', 'Nombre d\u2019enfants à charge titulaires d\u2019une carte d\u2019invalidité'));
+    if (!c && this.n('enf') + this.n('alt') === 0) f2.push(this.ch('casL', 'Vivant seul(e), avez-vous élevé seul(e) un enfant pendant au moins 5 ans ?', yn));
+    s.push({ sec: 'rev', title: 'Revenus · foyer', q: 'Une situation particulière ?', help: 'Invalidité, ancien combattant, enfant invalide… Chacune peut ajouter une demi-part.', gate: 'sp', fields: f2 });
+    if (this.has('sal')) { const f = [this.num('sal1', 'Déclarant 1 (€ par an)')]; if (c) f.push(this.num('sal2', 'Déclarant 2 (€ par an)')); s.push({ sec: 'rev', title: 'Revenus · salaires', q: 'Vos salaires annuels imposables', help: 'Sans les heures supplémentaires exonérées (jusqu\u2019à 7 500 € par personne), qui ne sont pas imposées.', fields: f }); }
+    if (this.has('ret')) { const f = [this.num('pen1', 'Déclarant 1 (€ par an)')]; if (c) f.push(this.num('pen2', 'Déclarant 2 (€ par an)')); s.push({ sec: 'rev', title: 'Revenus · retraites', q: 'Vos pensions de retraite imposables', fields: f }); }
+    if (this.has('micro')) s.push({ sec: 'rev', title: 'Revenus · auto-entreprise', q: 'Votre activité de micro-entrepreneur', fields: [this.num('ca', 'Chiffre d\u2019affaires 2025 (€)'), this.ch('typeE', 'Type d\u2019activité', [['Vente de marchandises', 'vente'], ['Services (BIC)', 'serv'], ['Profession libérale (BNC)', 'bnc']], 'serv'), this.ch('vl', 'Avez-vous opté pour le versement libératoire ?', yn)] });
+    if (this.has('pro')) s.push({ sec: 'rev', title: 'Revenus · entreprise', q: 'Votre bénéfice d\u2019entreprise au régime réel', help: 'Commerçant, artisan, profession libérale ou exploitant agricole au réel : indiquez le résultat de votre comptabilité (liasse fiscale).', fields: [this.num('benef', 'Bénéfice imposable, ou déficit en négatif (€)'), this.ch('benefPro', 'Activité exercée à titre professionnel ?', yn, 'oui')] });
+    if (this.has('ba')) s.push({ sec: 'rev', title: 'Revenus · agriculture', q: 'Vos recettes agricoles (micro-BA)', help: 'Le bénéfice est égal à la moyenne des recettes de 2023, 2024 et 2025, moins 87 %.', fields: [this.num('baMoy', 'Moyenne des recettes sur 3 ans, hors taxes (€)')] });
+    if (this.has('exc')) s.push({ sec: 'rev', title: 'Revenus · exceptionnels', q: 'Un revenu exceptionnel en 2025 ?', help: 'Prime de départ, indemnité imposable… Il est imposé avec le « système du quotient » pour éviter un saut de tranche.', fields: [this.num('exc', 'Montant net imposable (€)')] });
+    if (this.has('sal')) decl.forEach((d) => {
+      s.push({ sec: 'fr', title: 'Frais réels · déclarant ' + d, q: 'Allez-vous travailler en voiture ?', gate: 'tr' + d, fields: [this.num('dist' + d, 'Distance aller (km)'), this.num('jours' + d, 'Jours travaillés sur place'), this.num('cv' + d, 'Puissance fiscale (CV)'), this.ch('elec' + d, 'Véhicule électrique ?', yn)] });
+      const fr = [this.num('nrep' + d, 'Nombre de repas dans l\u2019année'), this.num('prix' + d, 'Prix moyen d\u2019un repas (vide si pas de facture)'), this.ch('tick' + d, 'Avez-vous des titres-restaurant ?', yn)];
+      if (this.yes('tick' + d)) fr.push(this.num('part' + d, 'Part payée par l\u2019employeur, par titre (€)'));
+      s.push({ sec: 'fr', title: 'Frais réels · déclarant ' + d, q: 'Mangez-vous sur votre lieu de travail ?', gate: 're' + d, fields: fr });
+      s.push({ sec: 'fr', title: 'Frais réels · déclarant ' + d, q: 'Du télétravail ou d\u2019autres frais professionnels ?', gate: 'au' + d, fields: [this.num('tele' + d, 'Jours de télétravail sans allocation'), this.num('autr' + d, 'Autres frais (€)')] });
+    });
+    if (this.has('fon')) { const f = [this.ch('regF', 'Comment compter vos charges ?', [['Forfait : 30 % de charges retirées d\u2019office', 'micro'], ['Je déduis mes vraies charges', 'reel']], 'micro')]; f.push(this.raw('regF', 'micro') === 'reel' ? this.num('resF', 'Loyers moins vos charges (négatif si les charges dépassent)') : this.num('loyF', 'Loyers bruts encaissés (€)')); s.push({ sec: 'immo', title: 'Immobilier · location vide', q: 'Vos loyers de location vide en France', fields: f }); }
+    if (this.has('lmnp')) { const f = [this.ch('typeM', 'Type de location', [['Longue durée (bail classique)', 'long'], ['Tourisme classé ou chambre d\u2019hôtes', 'cl'], ['Tourisme non classé (type Airbnb)', 'nc']], 'long'), this.ch('regM', 'Comment compter vos charges ?', [['Forfait : abattement automatique', 'micro'], ['Je déduis mes vraies charges et l\u2019amortissement', 'reel']], 'micro')]; f.push(this.raw('regM', 'micro') === 'reel' ? this.num('resM', 'Résultat après charges et amortissements (€)') : this.num('loyM', 'Recettes encaissées (€)')); s.push({ sec: 'immo', title: 'Immobilier · location meublée', q: 'Votre location meublée non professionnelle', fields: f }); }
+    if (this.has('etr')) { const fl = [this.num('loy', 'Loyers bruts annuels (sans retirer l\u2019impôt étranger)'), this.ch('reg', 'Comment compter vos charges ?', [['Forfait : 30 % de charges retirées d\u2019office', 'micro'], ['Je déduis mes vraies charges', 'reel']], 'micro')]; if (this.raw('reg', 'micro') === 'reel') fl.push(this.num('chl', 'Charges déductibles (€)')); const c1 = this.ctry(this.raw('pays', '')); fl.unshift({ kind: 'text', id: 'pays', label: 'Pays où se trouve le bien' }, { kind: 'info', id: 'pinfo', label: '', text: this.infoLoy(c1) }); if (c1.m === 'unk') { fl.push(this.ch('mth', 'Méthode d\u2019imposition', this.mths(), 'sans')); if (['cie', 'sans'].indexOf(this.raw('mth', 'sans')) >= 0) fl.push(this.num('ime', 'Impôt payé à l\u2019étranger sur ces loyers (€)')); } s.push({ sec: 'immo', title: 'Immobilier · loyers à l\u2019étranger', q: 'Vos loyers d\u2019un bien à l\u2019étranger', help: 'Indiquez le pays : l\u2019appli applique la règle de la convention fiscale avec la France.', fields: fl }); }
+    if (this.has('etr2')) { const t2 = this.raw('type2', 'sal'), c2 = this.ctry(this.raw('pays2', '')); const f = [{ kind: 'text', id: 'pays2', label: 'Pays qui verse ce revenu' }, this.ch('type2', 'Type de revenu', [['Salaire', 'sal'], ['Pension publique (fonctionnaire)', 'pub'], ['Pension privée', 'priv']], 'sal'), { kind: 'info', id: 'pinfo2', label: '', text: this.infoRev(c2, t2) }, this.num('rev2', 'Montant net imposable, après abattement de 10 % (€)')]; if (t2 !== 'priv' && c2.m === 'unk') { f.push(this.ch('mth2', 'Méthode d\u2019imposition', this.mths(), 'sans')); if (['cie', 'sans'].indexOf(this.raw('mth2', 'sans')) >= 0) f.push(this.num('ime2', 'Impôt payé à l\u2019étranger sur ces revenus (€)')); } s.push({ sec: 'rev', title: 'Revenus · étranger', q: 'Vos salaires ou retraites venant de l\u2019étranger', help: 'Indiquez le pays : l\u2019appli applique la règle de la convention fiscale avec la France.', fields: f }); }
+    if (this.has('pvi')) { const f = [this.ch('rp', 'S\u2019agissait-il de votre résidence principale ?', yn, 'non')]; if (this.raw('rp', 'non') !== 'oui') f.push(this.num('prixV', 'Prix de vente, net des frais de vente (€)'), this.num('prixA', 'Prix d\u2019achat (€)'), this.num('ansD', 'Années complètes de détention'), this.num('trav', 'Travaux justifiés (vide = forfait 15 % après 5 ans)')); s.push({ sec: 'immo', title: 'Immobilier · vente', q: 'La vente d\u2019un bien immobilier en 2025', help: 'Cet impôt est payé chez le notaire au moment de la vente : il est affiché à part, sans changer votre solde.', fields: f }); }
+    if (this.has('cap')) s.push({ sec: 'cap', title: 'Épargne et investissements', q: 'Dividendes, intérêts, ventes d\u2019actions ou de cryptos, retraits d\u2019assurance-vie en 2025', fields: [this.num('div', 'Dividendes (€)'), this.num('int', 'Intérêts : comptes à terme, obligations… hors livrets exonérés (€)'), this.num('pv', 'Plus-values de titres ou de cryptos, nettes des pertes (€)'), this.num('av', 'Gains d\u2019assurance-vie de plus de 8 ans retirés (€)'), this.ch('opt', 'Mode d\u2019imposition', [['Taux fixe de 12,8 % (flat tax)', 'pfu'], ['Ajouter à mes autres revenus (barème)', 'bar']], 'pfu'), this.num('ack', 'Acompte de 12,8 % déjà prélevé par la banque (case 2CK)')] });
+    s.push({ sec: 'res', title: 'Charges déductibles', q: 'Pension alimentaire, épargne retraite (PER) ?', gate: 'cd', fields: [this.num('penEnfN', 'Enfants majeurs non rattachés aidés'), this.num('penEnf', 'Pensions versées à ces enfants (€)'), this.num('penAut', 'Autres pensions alimentaires : ex-conjoint, parents (€)'), this.num('perV', 'Versements sur un PER (€)'), this.num('perP', 'Plafond PER disponible, indiqué sur votre avis (€)')] });
+    s.push({ sec: 'res', title: 'Réductions et crédits', q: 'Dons, emploi à domicile, garde d\u2019enfants ?', gate: 'rd', fields: [this.num('d75', 'Dons aux organismes d\u2019aide aux personnes'), this.num('d66', 'Autres dons'), this.num('emp', 'Emploi à domicile (dépenses)'), this.num('gar', 'Garde d\u2019enfants de moins de 6 ans (dépenses)'), this.num('n6', 'Nombre d\u2019enfants de moins de 6 ans gardés'), this.num('syn', 'Cotisations syndicales')] });
+    s.push({ sec: 'res', title: 'Réductions et crédits', q: 'Scolarité, Ehpad, autres avantages ?', gate: 'rd2', fields: [this.num('col', 'Enfants au collège'), this.num('lyc', 'Enfants au lycée'), this.num('sup', 'Enfants dans l\u2019enseignement supérieur'), this.num('ehp', 'Frais d\u2019Ehpad : hébergement et dépendance (€)'), this.num('ehpN', 'Nombre de personnes hébergées'), this.num('autRed', 'Autres réductions d\u2019impôt, déjà calculées : Pinel, Denormandie… (€)'), this.num('autCred', 'Autres crédits d\u2019impôt (€)')] });
+    s.push({ sec: 'res', title: 'Déjà payé', q: 'Combien avez-vous déjà payé ?', fields: [this.num('pas', 'Prélèvement à la source de l\u2019année (€)'), this.num('avc', 'Avance reçue en janvier (€)')] });
+    return s;
+  }
+
+  // ===== PARAMÈTRES DE LA LOI : seul bloc à mettre à jour chaque année =====
+  params() { return {
+    annee: 'Impôt 2026 sur les revenus 2025', verifie: '2026-12-17',
+    bareme: [[11600, 0.11], [29579, 0.30], [84577, 0.41], [181917, 0.45]],
+    qf: { demiPart: 1807, isoleDouble: 4262, invaliditeComplement: 1801, casL: 1079, veufComplement: 2011 },
+    decote: { seul: 897, couple: 1483, taux: 0.4525 }, seuilRecouvrement: 61,
+    salaires: { abatTaux: 0.1, abatMin: 509, abatMax: 14555 },
+    fraisReels: { repasDomicile: 5.45, repasPlafond: 21.1, teleJour: 2.7, teleAn: 626.4, kmMaxSansJustif: 40, majElec: 0.2,
+      km: { 3: [0.529, 0.316, 1065, 0.37], 4: [0.606, 0.34, 1330, 0.407], 5: [0.636, 0.357, 1395, 0.427], 6: [0.665, 0.374, 1457, 0.447], 7: [0.697, 0.394, 1515, 0.47] } },
+    retraites: { abatTaux: 0.1, abatMin: 454, abatMax: 4439 },
+    micro: { abat: { vente: 0.71, serv: 0.5, bnc: 0.34 }, abatMin: 305, vl: { vente: 0.01, serv: 0.017, bnc: 0.022 }, plafond: { vente: 188700, serv: 77700, bnc: 77700 } },
+    foncier: { microAbat: 0.3, microPlafond: 15000, deficitMax: 10700 },
+    lmnp: { abatLong: 0.5, abatNonClasse: 0.3, plafondLong: 77700, plafondNonClasse: 15000 },
+    ba: { abat: 0.87, plafond: 120000 },
+    placements: { pfu: 0.128, abatDividendesBareme: 0.4, avTaux: 0.075, avAbatSeul: 4600, avAbatCouple: 9200 },
+    ps: { foncier: 0.172, patrimoine: 0.186, pvImmo: 0.172, solidarite: 0.075 },
+    charges: { pensionEnfantMajeur: 6855 },
+    dons: { taux75: 0.75, plafond75: 2000, taux66: 0.66, limiteRevenu: 0.2 },
+    credits: { emploiTaux: 0.5, emploiBase: 12000, emploiParEnfant: 1500, emploiMax: 15000, gardeTaux: 0.5, gardeParEnfant: 3500, syndicatTaux: 0.66, syndicatLimite: 0.01 },
+    scolarite: { college: 61, lycee: 153, superieur: 183 }, ehpad: { taux: 0.25, plafond: 10000 },
+    hautsRevenus: { seuil1: 250000, seuil2: 500000, taux1: 0.03, taux2: 0.04, cdhrTaux: 0.2, cdhrParPersonne: 1500, cdhrCouple: 12500, cdhrFinDecote: 330000 },
+    pvImmo: { taux: 0.19, fraisAchat: 0.075, travauxForfait: 0.15 }
+  }; }
+
+  tax(q) { const b = this.params().bareme, r = [0].concat(b.slice(0, -1).map((x) => x[1])); let t = 0; b.forEach((x, i) => { t += (x[1] - r[i]) * Math.max(0, q - x[0]); }); return t; }
+  km(d, cv) { const t = this.params().fraisReels.km[Math.min(7, Math.max(3, Math.round(cv) || 3))]; if (d <= 0) return 0; return d <= 5000 ? d * t[0] : d <= 20000 ? d * t[1] + t[2] : d * t[3]; }
+
+  compute(noEtr) {
+    const c = this.couple(), veuf = this.sit() === 'veuf', decl = c ? [1, 2] : [1], o = { decl: [], alerts: [] };
+    const A = (t) => o.alerts.push({ text: t }), K = this.params();
+    // Parts
+    const e = Math.round(this.n('enf')), a = Math.round(this.n('alt')), kids = e + a, sp = this.yes('sp');
+    const list = []; for (let i = 0; i < e; i++) list.push(1); for (let i = 0; i < a; i++) list.push(0.5);
+    let childP = list.reduce((acc, w, i) => acc + (i < 2 ? 0.5 : 1) * w, 0);
+    if (sp) childP += 0.5 * Math.round(this.n('enfinv'));
+    const B = c || (veuf && kids > 0) ? 2 : 1;
+    const iso = this.sit() === 'seul' && kids > 0 && this.yes('iso') ? (e > 0 ? 0.5 : (a === 1 ? 0.25 : 0.5)) : 0;
+    const invN = sp ? (this.yes('inv1') ? 1 : 0) + (c && this.yes('inv2') ? 1 : 0) : 0, ac = sp && this.yes('ac');
+    const special = c ? (invN === 2 ? 1 : (invN || ac ? 0.5 : 0)) : (invN || ac ? 0.5 : 0);
+    const casL = sp && !c && kids === 0 && special === 0 && this.yes('casL') ? 0.5 : 0;
+    const P = B + childP + iso + special + casL;
+    const Q = K.qf, plaf = 2 * Q.isoleDouble * iso + Math.max(0, childP - iso) * 2 * Q.demiPart + special * 2 * (Q.demiPart + Q.invaliditeComplement) + casL * 2 * Q.casL;
+    const vk = veuf && kids > 0;
+    const qf = (R) => vk ? Math.max(P * this.tax(R / P), this.tax(R) - plaf - 2 * Q.demiPart - Q.veufComplement) : Math.max(P * this.tax(R / P), B * this.tax(R / B) - plaf);
+    Object.assign(o, { c, veuf, e, a, P, B });
+    // Salaires et frais
+    let R = 0, salTot = 0;
+    decl.forEach((d) => {
+      const sal = this.has('sal') ? this.n('sal' + d) : 0; salTot += sal;
+      const ab = sal > 0 ? Math.min(sal, Math.min(K.salaires.abatMax, Math.max(K.salaires.abatMin, sal * K.salaires.abatTaux))) : 0;
+      let kmA = 0, fkm = 0, frep = 0, fau = 0;
+      if (this.has('sal') && this.yes('tr' + d)) { kmA = 2 * this.n('jours' + d) * Math.min(this.n('dist' + d), K.fraisReels.kmMaxSansJustif); fkm = Math.round(this.km(kmA, this.n('cv' + d)) * (this.yes('elec' + d) ? 1 + K.fraisReels.majElec : 1)); }
+      if (this.has('sal') && this.yes('re' + d)) { const p = this.n('prix' + d); frep = Math.round(this.n('nrep' + d) * Math.max(0, (p > 0 ? Math.min(p, K.fraisReels.repasPlafond) - K.fraisReels.repasDomicile : K.fraisReels.repasDomicile) - (this.yes('tick' + d) ? this.n('part' + d) : 0))); }
+      if (this.has('sal') && this.yes('au' + d)) fau = Math.round(Math.min(this.n('tele' + d) * K.fraisReels.teleJour, K.fraisReels.teleAn)) + this.n('autr' + d);
+      const fr = fkm + frep + fau, ded = Math.min(sal, Math.max(fr, ab));
+      o.decl.push({ d, sal, ab, kmA, fkm, frep, fau, fr, ded, reels: fr > ab });
+      R += sal - ded;
+    });
+    o.pens = 0; o.pensAb = 0;
+    if (this.has('ret')) { const ind = decl.map((d) => { const p = this.n('pen' + d); return p > 0 ? Math.min(p, Math.max(K.retraites.abatMin, p * K.retraites.abatTaux)) : 0; }); o.pens = decl.reduce((s, d) => s + this.n('pen' + d), 0); o.pensAb = Math.min(K.retraites.abatMax, ind[0] + (ind[1] || 0)); R += o.pens - o.pensAb; }
+    // Auto-entreprise
+    o.ca = this.has('micro') ? this.n('ca') : 0; o.vlTax = 0; o.microNet = 0;
+    if (o.ca) { const t = this.raw('typeE', 'serv'), rate = K.micro.abat[t];
+      if (this.yes('vl')) { o.vlTax = Math.round(o.ca * K.micro.vl[t]); A('Versement libératoire : la condition de revenu fiscal de référence n\u2019est pas vérifiée ici.'); }
+      else { o.microNet = Math.max(0, o.ca - Math.max(K.micro.abatMin, o.ca * rate)); R += o.microNet; }
+      if (o.ca > K.micro.plafond[t]) A('Chiffre d\u2019affaires au-dessus du plafond de la micro-entreprise.'); }
+    // Foncier France
+    o.fonNet = 0; o.fonDef = 0;
+    if (this.has('fon')) { if (this.raw('regF', 'micro') === 'reel') { const r = this.n('resF'); if (r >= 0) o.fonNet = r; else o.fonDef = Math.min(-r, K.foncier.deficitMax); if (-r > K.foncier.deficitMax) A('Déficit foncier au-delà de ' + K.foncier.deficitMax.toLocaleString('fr-FR') + ' € : l\u2019excédent se reporte sur les années suivantes.'); }
+      else { const l = this.n('loyF'); o.fonNet = l * (1 - K.foncier.microAbat); if (l > K.foncier.microPlafond) A('Loyers au-delà de ' + K.foncier.microPlafond.toLocaleString('fr-FR') + ' € : le forfait de 30 % n\u2019est pas possible, il faut déduire vos vraies charges (déclaration 2044).'); }
+      R += o.fonNet - o.fonDef; }
+    // LMNP
+    o.lmnpNet = 0;
+    if (this.has('lmnp')) { const nc = this.raw('typeM', 'long') === 'nc'; if (this.raw('regM', 'micro') === 'reel') { o.lmnpNet = Math.max(0, this.n('resM')); if (this.n('resM') < 0) A('Déficit de location meublée : il ne se déduit pas du revenu global, il se reporte.'); }
+      else { const l = this.n('loyM'); o.lmnpNet = Math.max(0, l - Math.max(K.micro.abatMin, l * (nc ? K.lmnp.abatNonClasse : K.lmnp.abatLong))); if (l > (nc ? K.lmnp.plafondNonClasse : K.lmnp.plafondLong)) A('Recettes de location meublée au-dessus du plafond du micro-BIC.'); }
+      R += o.lmnpNet; }
+    // Entreprise au réel, agriculture
+    o.benef = 0; o.baNet = 0;
+    if (this.has('pro')) { const b = this.n('benef'); if (b >= 0 || this.raw('benefPro', 'oui') === 'oui') o.benef = b; else A('Déficit d\u2019une activité non professionnelle : il ne se déduit pas du revenu global, il se reporte.'); R += o.benef; }
+    if (this.has('ba')) { const m = this.n('baMoy'); o.baNet = Math.max(0, m - Math.max(K.micro.abatMin, m * K.ba.abat)); R += o.baNet; if (m > K.ba.plafond) A('Recettes agricoles au-dessus du plafond du micro-BA (' + K.ba.plafond.toLocaleString('fr-FR') + ' € en moyenne).'); }
+    // Placements
+    o.div = this.has('cap') ? this.n('div') : 0; o.int = this.has('cap') ? this.n('int') : 0; o.pv = this.has('cap') ? this.n('pv') : 0; o.av = this.has('cap') ? this.n('av') : 0;
+    o.bar = this.raw('opt', 'pfu') === 'bar';
+    if (o.bar) R += o.div * (1 - K.placements.abatDividendesBareme) + o.int + o.pv;
+    o.pfu = o.bar ? 0 : Math.round(K.placements.pfu * (o.div + o.int + o.pv));
+    o.avTax = Math.round(K.placements.avTaux * Math.max(0, o.av - (c ? K.placements.avAbatCouple : K.placements.avAbatSeul)));
+    if (o.av) A('Assurance-vie : taux de 7,5 % retenu, valable si vos versements ne dépassent pas 150 000 €.');
+    if (o.div || o.int || o.av) A('Prélèvements sociaux sur dividendes, intérêts et assurance-vie : déjà prélevés par la banque, non comptés ici.');
+    // Charges déductibles
+    o.chd = 0;
+    if (this.yes('cd')) o.chd = Math.min(this.n('penEnf'), K.charges.pensionEnfantMajeur * Math.max(0, Math.round(this.n('penEnfN')))) + this.n('penAut') + Math.min(this.n('perV'), this.n('perP'));
+    if (this.yes('cd') && this.n('perV') > this.n('perP')) A('Versements PER au-delà du plafond indiqué : l\u2019excédent n\u2019est pas déduit.');
+    R = Math.max(0, R - o.chd);
+    // Loyers étrangers (taux effectif)
+    o.loy = this.has('etr') ? this.n('loy') : 0; o.reel = this.raw('reg', 'micro') === 'reel'; o.chl = o.reel ? this.n('chl') : 0;
+    const lnet = o.loy ? (o.reel ? Math.max(0, o.loy - o.chl) : o.loy * (1 - K.foncier.microAbat)) : 0;
+    const c1 = this.ctry(this.raw('pays', '')), c2 = this.ctry(this.raw('pays2', '')), t2 = this.raw('type2', 'sal');
+    o.pays = c1.d; o.pays2 = c2.d;
+    o.mth = c1.m === 'unk' ? this.raw('mth', 'sans') : 'te'; o.ime = ['cie', 'sans'].indexOf(o.mth) >= 0 ? this.n('ime') : 0;
+    o.r2 = this.has('etr2') ? this.n('rev2') : 0; o.mth2 = t2 === 'priv' ? 'imp' : c2.m === 'unk' ? this.raw('mth2', 'sans') : c2.m === 'none' ? 'cif' : c2.m; o.ime2 = ['cie', 'sans'].indexOf(o.mth2) >= 0 ? this.n('ime2') : 0;
+    if (o.loy && c1.m === 'none') A('Loyers étrangers : pays non indiqué, la règle du taux effectif a été appliquée.');
+    if (o.r2 && t2 !== 'priv' && c2.m === 'none') A('Revenus de l\u2019étranger : pays non indiqué, la règle du crédit égal à l\u2019impôt français a été appliquée.');
+    let tauxOnly = 0, cieInc = 0, cieTax = 0;
+    const addF = (net, m, it) => { if (!net || noEtr) return; if (m === 'te' || m === 'cif') tauxOnly += net; else if (m === 'cie') { R += net; cieInc += net; cieTax += it; } else if (m === 'imp') R += net; else R += Math.max(0, net - it); };
+    addF(lnet, o.mth, o.ime); addF(o.r2, o.mth2, o.ime2);
+    o.eee = this.raw('ss', 'fr') === 'eee'; const tPS = (t) => (o.eee ? K.ps.solidarite : t);
+    o.lnet = lnet; o.psEtr = o.loy && !noEtr && (o.mth === 'cie' || o.mth === 'sans') ? Math.round(tPS(K.ps.foncier) * Math.max(0, lnet - (o.mth === 'sans' ? o.ime : 0))) : 0;
+    o.psEtrWhy = !o.loy ? '' : o.mth === 'te' ? 'aucun : revenus non imposés en France' : o.mth === 'cif' ? 'aucun : couverts par le crédit égal à l\u2019impôt français' : o.mth === 'cie' ? 'dus, l\u2019impôt étranger s\u2019en déduit' : 'dus : pas d\u2019accord fiscal';
+    if (o.r2 && ['cie', 'sans'].indexOf(o.mth2) >= 0 && this.raw('type2', 'sal') !== 'priv') A('Salaires ou retraites de l\u2019étranger imposés en France : CSG et CRDS possibles, non calculées ici (voir le document 2041 GG).');
+    if (o.eee) A('Assurance maladie dans un autre pays européen : seul le prélèvement de solidarité de 7,5 % est compté sur vos revenus du patrimoine.');
+    if (o.mth === 'sans' || o.mth2 === 'sans') A('Pays sans convention : le revenu est imposé en France, l\u2019impôt étranger est déduit du revenu.');
+    const ln = tauxOnly, total = R + ln, ratio = total > 0 ? R / total : 1;
+    let brut = Math.round(qf(total) * ratio);
+    o.exc = this.has('exc') ? this.n('exc') : 0; o.excTax = 0;
+    if (o.exc) { o.excTax = Math.round(4 * (qf(total + o.exc / 4) - qf(total)) * ratio); brut += o.excTax; }
+    const dec = Math.round(Math.min(brut, Math.max(0, (c ? K.decote.couple : K.decote.seul) - K.decote.taux * brut)));
+    const apDec = brut - dec;
+    // Réductions et crédits
+    let red = 0, cred = 0, redL = [], credL = [];
+    if (this.yes('rd')) { const d75 = this.n('d75'); const D = K.dons; redL.push(Math.round(D.taux75 * Math.min(d75, D.plafond75)) + Math.round(D.taux66 * Math.min(this.n('d66') + Math.max(0, d75 - D.plafond75), D.limiteRevenu * R)));
+      const C = K.credits; credL.push(Math.round(C.emploiTaux * Math.min(this.n('emp'), Math.min(C.emploiMax, C.emploiBase + C.emploiParEnfant * kids))), Math.round(C.gardeTaux * Math.min(this.n('gar'), C.gardeParEnfant * this.n('n6'))), Math.round(C.syndicatTaux * Math.min(this.n('syn'), C.syndicatLimite * salTot))); }
+    if (this.yes('rd2')) { redL.push(K.scolarite.college * this.n('col') + K.scolarite.lycee * this.n('lyc') + K.scolarite.superieur * this.n('sup'), Math.round(K.ehpad.taux * Math.min(this.n('ehp'), K.ehpad.plafond * Math.max(1, Math.round(this.n('ehpN'))))), this.n('autRed')); credL.push(this.n('autCred')); }
+    red = Math.min(apDec, redL.reduce((s, x) => s + x, 0)); cred = credL.reduce((s, x) => s + x, 0);
+    let ap = apDec - red;
+    o.credCie = cieInc && R > 0 ? Math.min(cieTax, Math.round(ap * cieInc / R)) : 0; ap -= o.credCie;
+    if (ap < K.seuilRecouvrement) ap = 0;
+    const rfr = total + o.exc + o.div + o.int + o.pv + o.av + o.ca;
+    const HR = K.hautsRevenus, cehr = Math.round(HR.taux1 * Math.max(0, Math.min(rfr, B * HR.seuil2) - B * HR.seuil1) + HR.taux2 * Math.max(0, rfr - B * HR.seuil2));
+    o.cdhr = 0;
+    if (rfr > B * HR.seuil1) { o.cdhr = Math.max(0, Math.round(HR.cdhrTaux * rfr - (ap + o.pfu + o.avTax + o.vlTax + cehr + HR.cdhrParPersonne * kids + (c ? HR.cdhrCouple : 0)))); if (o.cdhr > 0) A('Contribution différentielle (taux minimal de 20 %) estimée' + (rfr < B * HR.cdhrFinDecote ? ', sans la décote prévue près du seuil.' : '.')); }
+    const ir = ap + o.pfu + o.avTax + o.vlTax + cehr + o.cdhr - cred;
+    let psEtrNet = o.psEtr; if (o.mth === 'cie' && psEtrNet) { const reste = Math.max(0, o.ime - o.credCie); o.credCiePS = Math.min(reste, psEtrNet); psEtrNet -= o.credCiePS; } else o.credCiePS = 0;
+    o.psPro = this.has('pro') && this.raw('benefPro', 'oui') !== 'oui' && o.benef > 0 ? Math.round(tPS(K.ps.patrimoine) * o.benef) : 0;
+    const ps = Math.round(tPS(K.ps.foncier) * o.fonNet + tPS(K.ps.patrimoine) * (o.lmnpNet + o.pv)) + psEtrNet + o.psPro;
+    // Vente immobilière (payée chez le notaire, affichée à part)
+    o.pvi = null;
+    if (this.has('pvi') && this.raw('rp', 'non') !== 'oui') {
+      const pa = this.n('prixA'), y = Math.floor(this.n('ansD')), tr = this.n('trav') > 0 ? this.n('trav') : (y > 5 ? K.pvImmo.travauxForfait * pa : 0);
+      const pv = Math.max(0, this.n('prixV') - pa * (1 + K.pvImmo.fraisAchat) - tr);
+      const abIR = y < 6 ? 0 : y >= 22 ? 1 : (Math.min(y, 21) - 5) * 0.06;
+      const abPS = y < 6 ? 0 : y >= 30 ? 1 : y < 22 ? (y - 5) * 0.0165 : 0.28 + (y - 22) * 0.09;
+      const bIR = pv * (1 - abIR), irV = Math.round(K.pvImmo.taux * bIR), psV = Math.round((o.eee ? K.ps.solidarite : K.ps.pvImmo) * pv * (1 - abPS));
+      const st = bIR > 50000 ? Math.round(bIR * (bIR > 250000 ? 0.06 : bIR > 200000 ? 0.05 : bIR > 150000 ? 0.04 : bIR > 100000 ? 0.03 : 0.02)) : 0;
+      o.pvi = { pv, abIR, abPS, irV, psV, st, tot: irV + psV + st };
+      A('Vente immobilière : impôt payé chez le notaire, non compris dans le solde' + (st ? ' (surtaxe calculée sans le lissage près des seuils).' : '.'));
+    }
+    const paye = this.n('pas') - this.n('avc') + (this.has('cap') ? this.n('ack') : 0);
+    const q = total / P, tmi = Math.round(100 * K.bareme.reduce((m, x) => (q > x[0] ? x[1] : m), 0));
+    Object.assign(o, { R, ln, ratio, total, brut, dec, red, cred, cehr, ir, ps, paye, solde: ir + ps - paye, tmi, plaf });
+    return o;
+  }
+
+  section(id, r) {
+    const L = (label, value) => ({ label, value, isLine: true, isHeading: false }), H = (label) => ({ label, value: '', isLine: false, isHeading: true });
+    const parts = String(r.P).replace('.', ',');
+    const sitTxt = r.c ? 'Marié(e) ou pacsé(e)' : r.veuf ? 'Veuf, veuve' : 'Célibataire, divorcé(e)';
+    if (id === 'rev') {
+      const lines = [L('Situation', sitTxt), L('Enfants (charge principale / alternée)', r.e + ' / ' + r.a), L('Nombre de parts', parts)];
+      r.decl.forEach((x) => { if (x.sal) { lines.push(L('Salaires déclarant ' + x.d, this.eur(x.sal))); lines.push(L('Frais pro déduits déclarant ' + x.d, '− ' + this.eur(x.ded))); } });
+      if (r.pens) { lines.push(L('Retraites', this.eur(r.pens))); lines.push(L('Abattement de 10 % sur retraites', '− ' + this.eur(r.pensAb))); }
+      if (r.ca) lines.push(L(r.vlTax ? 'Auto-entreprise (versement libératoire)' : 'Auto-entreprise après abattement', r.vlTax ? this.eur(r.vlTax) + ' d\u2019impôt' : this.eur(r.microNet)));
+      if (r.exc) lines.push(L('Revenu exceptionnel (système du quotient)', this.eur(r.exc)));
+      if (this.has('pro')) { lines.push(L('Bénéfice d\u2019entreprise au réel', this.eur(r.benef))); if (r.psPro) lines.push(L('Prélèvements sociaux (activité non professionnelle)', this.eur(r.psPro))); }
+      if (r.baNet) lines.push(L('Bénéfice agricole (micro-BA)', this.eur(r.baNet)));
+      if (r.r2) lines.push(L('Revenus de l\u2019étranger' + (r.pays2 ? ' (' + r.pays2 + ')' : '') + ' · ' + this.mthTxt(r.mth2), this.eur(r.r2)));
+      if (r.chd) lines.push(L('Charges déductibles (pensions, PER)', '− ' + this.eur(r.chd)));
+      return { name: 'Revenus', cardLabel: 'Revenu imposable au barème', cardValue: this.eur(r.R), cardSub: parts + ' parts · ' + sitTxt.toLowerCase(), lines };
+    }
+    if (id === 'fr') {
+      if (!this.has('sal')) return { name: 'Frais réels', cardLabel: 'Frais professionnels', cardValue: '0 €', cardSub: 'Vous n\u2019avez pas indiqué de salaires.', lines: [] };
+      const lines = [];
+      r.decl.forEach((x) => { lines.push(H('Déclarant ' + x.d + ' · ' + (x.reels ? 'frais réels retenus' : 'abattement 10 % retenu'))); lines.push(L('Trajets (' + Math.round(x.kmA).toLocaleString('fr-FR') + ' km)', this.eur(x.fkm))); lines.push(L('Repas', this.eur(x.frep))); lines.push(L('Télétravail et autres', this.eur(x.fau))); lines.push(L('Total frais réels', this.eur(x.fr))); lines.push(L('Abattement 10 %', this.eur(x.ab))); });
+      return { name: 'Frais réels', cardLabel: 'Déductions retenues', cardValue: this.eur(r.decl.reduce((s, x) => s + x.ded, 0)), cardSub: 'Le choix le plus avantageux est fait pour chaque déclarant.', lines };
+    }
+    if (id === 'immo') {
+      const lines = [];
+      if (this.has('fon')) { lines.push(H('Location vide en France')); lines.push(L('Revenu foncier imposable', this.eur(r.fonNet))); if (r.fonDef) lines.push(L('Déficit déduit du revenu global', '− ' + this.eur(r.fonDef))); lines.push(L('Prélèvements sociaux (' + (r.eee ? '7,5 %' : '17,2 %') + ')', this.eur((r.eee ? 0.075 : 0.172) * r.fonNet))); }
+      if (this.has('lmnp')) { lines.push(H('Location meublée')); lines.push(L('Bénéfice imposable', this.eur(r.lmnpNet))); lines.push(L('Prélèvements sociaux (' + (r.eee ? '7,5 %' : '18,6 %') + ')', this.eur((r.eee ? 0.075 : 0.186) * r.lmnpNet))); }
+      let eff = 0;
+      if (r.loy) { eff = r.ir - this.compute(true).ir; lines.push(H('Loyers à l\u2019étranger')); lines.push(L('Loyers bruts', this.eur(r.loy))); lines.push(L('Pays', r.pays || 'non indiqué')); lines.push(L('Charges', r.reel ? 'Vraies charges déduites' : 'Forfait de 30 %')); lines.push(L('Méthode', this.mthTxt(r.mth))); lines.push(L('Montant net', this.eur(r.lnet))); if (r.mth === 'te' || r.mth === 'cif') lines.push(L('Part des revenus imposés en France', this.pct(r.ratio))); if (r.ime) lines.push(L('Impôt payé à l\u2019étranger', this.eur(r.ime))); if (r.credCie) lines.push(L('Crédit d\u2019impôt étranger imputé', '− ' + this.eur(r.credCie))); lines.push(L('Prélèvements sociaux', r.psEtr ? this.eur(r.psEtr) + (r.credCiePS ? ' (− ' + this.eur(r.credCiePS) + ' d\u2019impôt étranger)' : '') : '0 €')); lines.push(L('Pourquoi', r.psEtrWhy)); lines.push(L('Effet sur votre impôt', (eff >= 0 ? '+ ' : '') + this.eur(eff))); }
+      if (r.pvi) { lines.push(H('Vente immobilière · payée chez le notaire')); lines.push(L('Plus-value brute', this.eur(r.pvi.pv))); lines.push(L('Abattement durée (impôt / prélèvements)', this.pct(r.pvi.abIR) + ' / ' + this.pct(r.pvi.abPS))); lines.push(L('Impôt 19 %', this.eur(r.pvi.irV))); if (r.pvi.st) lines.push(L('Surtaxe plus-value élevée', this.eur(r.pvi.st))); lines.push(L('Prélèvements sociaux 17,2 %', this.eur(r.pvi.psV))); lines.push(L('Total payé chez le notaire', this.eur(r.pvi.tot))); }
+      else if (this.has('pvi')) { lines.push(H('Vente immobilière')); lines.push(L('Résidence principale', 'exonérée')); }
+      const any = this.has('fon') || this.has('lmnp') || r.loy || this.has('pvi');
+      return { name: 'Immobilier', cardLabel: any ? 'Revenus immobiliers imposés en France' : 'Revenus immobiliers', cardValue: this.eur(r.fonNet - r.fonDef + r.lmnpNet), cardSub: any ? (r.loy ? 'Loyers étrangers traités selon la convention du pays (détail ci-dessous).' : 'Après abattement ou charges, hors vente payée chez le notaire.') : 'Vous n\u2019avez pas indiqué de revenus immobiliers.', lines };
+    }
+    if (id === 'cap') {
+      if (!this.has('cap')) return { name: 'Épargne', cardLabel: 'Revenus de l\u2019épargne', cardValue: '0 €', cardSub: 'Vous n\u2019avez indiqué ni actions, ni épargne, ni assurance-vie.', lines: [] };
+      return { name: 'Épargne', cardLabel: 'Impôt sur votre épargne', cardValue: this.eur(r.pfu + r.avTax + (r.bar ? 0 : 0)), cardSub: r.bar ? 'Option barème : dividendes (après 40 %), intérêts et plus-values sont ajoutés à vos revenus.' : 'Flat tax : 12,8 % d\u2019impôt, hors prélèvements sociaux.', lines: [L('Dividendes', this.eur(r.div)), L('Intérêts', this.eur(r.int)), L('Plus-values', this.eur(r.pv)), L('Mode d\u2019imposition', r.bar ? 'Barème progressif' : 'Flat tax 12,8 %'), L('Impôt flat tax', this.eur(r.pfu)), L('Assurance-vie (7,5 % après abattement)', this.eur(r.avTax)), L('Prélèvements sociaux sur plus-values (' + (r.eee ? '7,5 %' : '18,6 %') + ')', this.eur((r.eee ? 0.075 : 0.186) * r.pv)), L('Acompte déjà prélevé (2CK)', '− ' + this.eur(this.n('ack')))] };
+    }
+    if (id === 'cases') return this.cases(r);
+    return { name: 'Résultat', cardLabel: r.solde >= 0 ? 'Reste à payer' : 'À vous rembourser', cardValue: this.eur(Math.abs(r.solde)), cardSub: 'Impôt et prélèvements dus ' + this.eur(r.ir + r.ps) + ' · déjà payé ' + this.eur(r.paye), lines: [L('Impôt au barème (après taux effectif)', this.eur(r.brut)), L('Décote', '− ' + this.eur(r.dec)), L('Réductions d\u2019impôt', '− ' + this.eur(r.red)), L('Impôts forfaitaires (épargne, auto-entreprise)', this.eur(r.pfu + r.avTax + r.vlTax)), L('Crédit d\u2019impôt étranger', '− ' + this.eur(r.credCie)), L('Contributions hauts revenus (exceptionnelle + différentielle)', this.eur(r.cehr + r.cdhr)), L('Crédits d\u2019impôt', '− ' + this.eur(r.cred)), L('Impôt sur le revenu net', this.eur(r.ir)), L('Prélèvements sociaux à payer', this.eur(r.ps)), L('Déjà payé (prélèvement, acomptes − avance)', '− ' + this.eur(r.paye)), L('Taux moyen', r.total > 0 ? this.pct(r.ir / r.total) : '0 %'), L('Tranche marginale', r.tmi + ' %')] };
+  }
+
+  ex(id) {
+    const k = id.replace(/[12]$/, '');
+    const m = {
+      ss: 'Indiquez le pays de la caisse qui rembourse vos soins. Si c\u2019est la Sécurité sociale française (cas le plus courant), choisissez « En France ». Si vous travaillez et êtes assuré(e) dans un autre pays européen (ex. : frontalier affilié en Belgique), choisissez le 2e choix : vous ne payez alors que 7,5 % de prélèvements sur vos revenus du patrimoine.',
+      enf: 'Vos enfants mineurs, et les enfants majeurs de moins de 21 ans (25 ans s\u2019ils étudient) que vous choisissez de rattacher à votre foyer. Exemple : un fils de 19 ans, étudiant.',
+      alt: 'Résidence alternée : l\u2019enfant vit la moitié du temps chez chacun de ses parents. Exemple : une semaine sur deux.',
+      iso: 'Vous élevez seul(e) vos enfants et ne vivez pas en couple, même sans être marié(e). Exemple : divorcée vivant seule avec ses deux enfants.',
+      inv: 'Carte mobilité inclusion (CMI) avec la mention « invalidité », ou pension d\u2019invalidité d\u2019au moins 40 % (accident du travail, pension militaire).',
+      ac: 'Carte du combattant ou pension militaire d\u2019invalidité, et être né(e) avant 1951. Cela vaut aussi pour la veuve ou le veuf d\u2019un ancien combattant de plus de 74 ans.',
+      enfinv: 'Enfant à charge qui a une carte mobilité inclusion mention « invalidité ». Chacun donne une demi-part de plus.',
+      casL: 'Vous vivez seul(e) aujourd\u2019hui et vous avez élevé seul(e) un enfant pendant au moins 5 ans. Exemple : parent seul dont les enfants ont quitté le foyer.',
+      sal: 'Le « net imposable » de l\u2019année, indiqué en cumul sur la fiche de paie de décembre. Il est différent du net payé sur votre compte. Exemple : net payé 29 000 €, net imposable 30 500 €.',
+      pen: 'Montant imposable de vos retraites (base et complémentaire), indiqué sur l\u2019attestation fiscale envoyée par vos caisses de retraite.',
+      ca: 'Chiffre d\u2019affaires : tout ce que vous avez encaissé, avant de retirer vos dépenses. Exemple : 30 factures de 500 € = 15 000 €.',
+      typeE: 'Vente : commerce de marchandises, restauration. Services : artisanat, dépannage, prestations. Libéral : conseil, formation, professions de santé ou réglementées.',
+      vl: 'Option choisie auprès de l\u2019Urssaf : l\u2019impôt est payé chaque mois ou trimestre avec vos cotisations, à 1 % à 2,2 % du chiffre d\u2019affaires.',
+      exc: 'Un revenu ponctuel et inhabituel, pas une prime annuelle. Exemple : indemnité de départ à la retraite, rappel de salaire sur plusieurs années.',
+      benef: 'Le résultat fiscal calculé par votre comptable (liasse 2031, 2035 ou 2139). Exemple : 80 000 € de recettes − 50 000 € de charges = 30 000 €.',
+      baMoy: 'La moyenne de vos recettes agricoles hors taxes de 2023, 2024 et 2025. Exemple : (40 000 + 50 000 + 60 000) ÷ 3 = 50 000 €.',
+      cv: 'La puissance fiscale figure sur la carte grise, case P.6. Exemple : 5 CV pour une citadine.',
+      nrep: 'Repas pris sur place parce que vous ne pouvez pas rentrer déjeuner chez vous. Exemple : 218 repas pour 218 jours.',
+      prix: 'Avec factures ou tickets, indiquez le prix moyen payé. Sans justificatif, laissez vide : 5,45 € par repas sont retenus.',
+      part: 'La part payée par l\u2019employeur figure sur la fiche de paie. Exemple : titre de 9 € dont 4,50 € payés par l\u2019employeur.',
+      tele: 'Jours de télétravail pour lesquels votre employeur ne verse aucune indemnité : 2,70 € par jour sont retenus.',
+      autr: 'Autres dépenses liées au travail : formation, matériel, vêtements de travail spécifiques, double résidence…',
+      regF: 'Deux façons de compter vos charges. Le forfait (appelé « micro-foncier ») retire d\u2019office 30 % de vos loyers : 10 000 € de loyers → 7 000 € imposés. Rien à justifier, possible jusqu\u2019à 15 000 € de loyers. Les vraies charges (appelées « régime réel ») : vous retirez ce que vous avez réellement payé (intérêts d\u2019emprunt, travaux, taxe foncière) : 10 000 € − 4 000 € = 6 000 € imposés. C\u2019est intéressant si vos charges dépassent 30 % des loyers.',
+      reg: 'Deux façons de compter vos charges. Le forfait (appelé « micro ») retire d\u2019office 30 % : 8 000 € de loyers → 5 600 € retenus, et vous remplissez la case 4EB. Les vraies charges (appelées « régime réel ») : 8 000 € − 1 000 € de charges réelles = 7 000 €, et vous remplissez la case 4EA. Choisissez la même méthode que les années précédentes.',
+      resF: 'Loyers encaissés moins vos charges réelles. Si les charges sont plus fortes (gros travaux), le résultat est négatif : c\u2019est un déficit.',
+      typeM: 'Longue durée : bail classique ou étudiant. Classé : meublé de tourisme avec étoiles, ou chambre d\u2019hôtes. Non classé : courte durée type Airbnb sans classement.',
+      regM: 'Le forfait (appelé « micro-BIC ») retire d\u2019office 50 % des loyers (30 % pour un meublé de tourisme non classé) : 9 000 € → 4 500 € imposés. Les vraies charges (« régime réel ») permettent de déduire aussi l\u2019usure du bien (l\u2019amortissement) : l\u2019impôt est souvent proche de zéro, mais il faut en général un comptable.',
+      resM: 'Le résultat de la liasse 2031, souvent proche de 0 grâce à l\u2019amortissement du bien.',
+      loy: 'Total des loyers encaissés dans l\u2019année, converti en euros, sans retirer l\u2019impôt payé dans ce pays.',
+      chl: 'Charges payées pour ce bien : intérêts d\u2019emprunt, travaux, impôt foncier local, copropriété, assurance, frais de gestion. Pas l\u2019impôt sur le revenu étranger.',
+      mth: 'Une convention fiscale est un accord entre la France et un pays pour éviter d\u2019être imposé deux fois. La notice 2047 indique la méthode pour chaque pays.',
+      type2: 'Pension publique : versée par un État à un ancien fonctionnaire. Pension privée : retraite du régime général ou complémentaire d\u2019un autre pays.',
+      rev: 'Montant converti en euros, moins 10 %. Exemple : 20 000 € de salaire → indiquez 18 000 €.',
+      mth2: 'Une convention fiscale est un accord entre la France et un pays pour éviter d\u2019être imposé deux fois. La notice 2047 indique la méthode pour chaque pays.',
+      rp: 'Le logement où vous viviez habituellement au moment de la vente. Sa vente n\u2019est pas imposée.',
+      prixV: 'Prix de vente indiqué dans l\u2019acte, moins les frais payés par vous (diagnostics, agence à votre charge).',
+      prixA: 'Prix d\u2019achat indiqué dans l\u2019acte. Les frais de notaire sont ajoutés d\u2019office (7,5 %).',
+      trav: 'Travaux d\u2019agrandissement ou d\u2019amélioration avec factures. Sans factures, après 5 ans, 15 % du prix d\u2019achat sont retenus.',
+      div: 'Montant brut des dividendes, sur l\u2019IFU (imprimé fiscal unique) que votre banque vous envoie au printemps.',
+      int: 'Intérêts de comptes à terme, d\u2019obligations, de PEL de plus de 12 ans… Pas ceux du livret A, LDDS ou LEP, qui ne sont pas imposés.',
+      pv: 'Votre gain net sur les ventes d\u2019actions ou de cryptos (prix de vente − prix d\u2019achat), après les pertes de l\u2019année. Il figure sur l\u2019IFU.',
+      av: 'La part de gains contenue dans vos retraits d\u2019un contrat ouvert depuis plus de 8 ans. Votre assureur l\u2019indique.',
+      opt: 'Flat tax : 12,8 % fixe. Barème : vos dividendes, intérêts et plus-values s\u2019ajoutent à vos autres revenus. Le barème est souvent plus intéressant si votre tranche est à 0 % ou 11 %.',
+      ack: 'Impôt déjà retenu par la banque au versement des dividendes ou intérêts (sur l\u2019IFU). Il est déduit de votre impôt final.',
+      penEnfN: 'Enfants majeurs qui font leur propre déclaration (étudiants, chômeurs) et que vous aidez financièrement.',
+      penEnf: 'Sommes versées à ces enfants. Déduction plafonnée à 6 855 € par enfant. Exemple : 400 € par mois = 4 800 €.',
+      penAut: 'Pension fixée par un juge pour un ex-conjoint, ou aide versée à un parent qui n\u2019a pas assez de ressources.',
+      perV: 'Versements volontaires sur un plan d\u2019épargne retraite (PER) individuel.',
+      perP: 'Le « plafond épargne retraite » figure à la fin de votre dernier avis d\u2019impôt.',
+      d75: 'Dons à des organismes qui aident les personnes en difficulté (Restos du Cœur, Secours populaire…) : réduction de 75 % jusqu\u2019à 2 000 €.',
+      emp: 'Ménage, jardinage, soutien scolaire, garde à domicile… Indiquez le coût total après les aides (Cesu, Pajemploi…).',
+      gar: 'Crèche, assistante maternelle, garderie, pour un enfant de moins de 6 ans au 1er janvier 2025, après les aides.',
+      ehp: 'Frais d\u2019hébergement et de dépendance en Ehpad, après les aides (APA, aides au logement).',
+      autRed: 'Réductions liées à des investissements (Pinel, Denormandie, FCPI…), déjà calculées par votre conseiller.',
+      autCred: 'Autres crédits d\u2019impôt, par exemple pour l\u2019installation d\u2019une borne de recharge.',
+      pas: 'Total retenu sur vos salaires et retraites en 2025, plus les acomptes payés. Visible dans votre espace impots.gouv.fr.',
+      avc: 'Avance de 60 % sur vos crédits d\u2019impôt (emploi à domicile, garde…) versée mi-janvier 2025.'
+    };
+    return m[id] || m[k] || '';
+  }
+  hint(id, r) {
+    const v = this.n(id), amt = (box) => 'À déclarer case ' + box + (v ? ' : ' + this.eur(v) : ''), cnt = (box) => 'À indiquer ligne ' + box + (v ? ' : ' + Math.round(v) : ''), V = ' (à vérifier dans la notice)';
+    const c = r.c, sit = this.sit();
+    switch (id) {
+      case 'sit': return sit === 'couple' ? 'Case M si marié(e), O si pacsé(e)' : sit === 'veuf' ? 'Case V' : 'Case C si célibataire, D si divorcé(e) ou séparé(e)';
+      case 'enf': return cnt('F');
+      case 'alt': return cnt('H');
+      case 'iso': return this.yes('iso') ? 'Cocher la case T' : '';
+      case 'inv1': return this.yes('inv1') ? 'Cocher la case P' : '';
+      case 'inv2': return this.yes('inv2') ? 'Cocher la case F (situation du foyer)' : '';
+      case 'ac': return this.yes('ac') ? 'Cocher la case ' + (c ? 'S' : 'W') : '';
+      case 'enfinv': return cnt('G') + (v ? ' (ligne I pour un enfant en garde alternée)' : '');
+      case 'casL': return this.yes('casL') ? 'Cocher la case L' : '';
+      case 'sal1': return amt('1AJ') + ' (heures sup. exonérées : case 1GH, préremplie)';
+      case 'sal2': return amt('1BJ') + ' (heures sup. exonérées : case 1HH, préremplie)';
+      case 'pen1': return amt('1AS');
+      case 'pen2': return amt('1BS');
+      case 'ca': { const t = this.raw('typeE', 'serv'); return amt((this.yes('vl') ? { vente: '5TA', serv: '5TB', bnc: '5TE' } : { vente: '5KO', serv: '5KP', bnc: '5HQ' })[t]) + ' de la 2042-C-PRO' + V; }
+      case 'exc': return amt('0XX');
+      case 'benef': return 'Résultat de votre liasse fiscale, à reporter dans la rubrique BIC, BNC ou BA au réel de la 2042-C-PRO';
+      case 'baMoy': return 'Rubrique revenus agricoles, régime micro, de la 2042-C-PRO' + V;
+      case 'loyF': return amt('4BE');
+      case 'resF': return this.n('resF') >= 0 ? amt('4BA') + ' (calcul sur la 2044)' : 'Déficit : case 4BC dans la limite de 10 700 €, le reste en 4BB (calcul sur la 2044)';
+      case 'loyM': return amt({ long: '5NI', cl: '5NG', nc: '5NH' }[this.raw('typeM', 'long')]) + ' de la 2042-C-PRO';
+      case 'resM': return 'Résultat de la liasse 2031, rubrique locations meublées non professionnelles au réel de la 2042-C-PRO';
+      case 'loy': case 'chl': { if (id === 'chl') return ''; const pt = this.norm(this.raw('pays', '')) === 'portugal', rl = this.raw('reg', 'micro') === 'reel'; const m = r.mth; const base = rl ? 'le résultat net (loyers − charges)' : 'les loyers bruts';
+        if (m === 'te') return (pt ? 'À déclarer case ' + (rl ? '4EA' : '4EB') : 'À déclarer case ' + (rl ? '4EA' : '4EB') + ', ou ' + (rl ? '4BA + 4BL' : '4BE + 4BK') + ' avec 8TK selon la convention') + ' : ' + base + (r.loy ? ', soit ' + this.eur(rl ? r.lnet : r.loy) : '') + ', après avoir rempli le formulaire 2047 (détail des revenus de l\u2019étranger)';
+        return 'Formulaire 2047, puis case ' + (rl ? '4BA' : '4BE') + V; }
+      case 'rev2': { const t2 = this.raw('type2', 'sal'), m = r.mth2; return t2 === 'priv' ? amt('1AM (1BM pour le déclarant 2)') : m === 'cif' ? amt(t2 === 'sal' ? '1AF (1BF)' : '1AL (1BL)') + ' et case 8TK, après le formulaire 2047' : m === 'te' ? amt(t2 === 'sal' ? '8TI' : '1AH (1BH)') + (t2 === 'sal' ? V : '') : 'Formulaire 2047' + V; }
+      case 'prixV': return 'Déclarée par le notaire lors de la vente ; plus-value nette reportée case 3VZ';
+      case 'div': return amt('2DC');
+      case 'int': return amt('2TR');
+      case 'pv': return amt('3VG') + ' (calcul sur la 2074 en cas de moins-values)';
+      case 'av': return amt('2CH') + V;
+      case 'opt': return this.raw('opt', 'pfu') === 'bar' ? 'Cocher la case 2OP' : 'Rien à cocher : la flat tax s\u2019applique par défaut';
+      case 'ack': return amt('2CK');
+      case 'penEnf': return amt('6GI (6GJ pour un 2e enfant)');
+      case 'penAut': return amt('6GP');
+      case 'perV': return amt('6NS (6NT pour le déclarant 2)');
+      case 'perP': return 'Plafond indiqué sur votre dernier avis d\u2019impôt : rien à déclarer';
+      case 'd75': return amt('7UD');
+      case 'd66': return amt('7UF');
+      case 'emp': return amt('7DB');
+      case 'gar': return amt('7GA (7GB, 7GC pour les enfants suivants)');
+      case 'syn': return amt('7AC (7AE pour le déclarant 2)');
+      case 'col': return 'Nombre d\u2019enfants à indiquer case 7EA' + (v ? ' : ' + Math.round(v) : '');
+      case 'lyc': return 'Nombre d\u2019enfants à indiquer case 7EC' + (v ? ' : ' + Math.round(v) : '');
+      case 'sup': return 'Nombre d\u2019enfants à indiquer case 7EF' + (v ? ' : ' + Math.round(v) : '');
+      case 'ehp': return amt('7CD (7CE pour une 2e personne)');
+      case 'autRed': return 'Case propre à chaque dispositif, sur la 2042 RICI';
+      case 'pas': case 'avc': return 'Prérempli par l\u2019administration : rien à saisir';
+      default: return '';
+    }
+  }
+  cases(r) {
+    const L = (label, value) => ({ label, value, isLine: true, isHeading: false }), H = (label) => ({ label, value: '', isLine: false, isHeading: true });
+    const e = (x) => this.eur(x), out = [], d2 = (d, a, b) => (d === 1 ? a : b), V = '(à vérifier)';
+    out.push(H('Situation du foyer · page 2 de la 2042'));
+    out.push(L(r.c ? 'Case M (marié) ou O (pacsé)' : r.veuf ? 'Case V (veuf, veuve)' : 'Case C (célibataire) ou D (divorcé)', 'cocher'));
+    if (r.e) out.push(L('Ligne F · enfants à charge', String(r.e)));
+    if (r.a) out.push(L('Ligne H · enfants en garde alternée', String(r.a)));
+    if (this.yes('sp') && this.n('enfinv')) out.push(L('Ligne G (ou I si alternée) · enfants invalides', String(Math.round(this.n('enfinv')))));
+    if (this.sit() === 'seul' && this.yes('iso') && r.e + r.a > 0) out.push(L('Case T · parent isolé', 'cocher'));
+    if (this.yes('sp')) { if (this.yes('inv1')) out.push(L('Case P · déclarant 1 invalide', 'cocher')); if (r.c && this.yes('inv2')) out.push(L('Case F · déclarant 2 invalide', 'cocher')); if (this.yes('ac')) out.push(L(r.c ? 'Case S · ancien combattant de plus de 74 ans' : 'Case W · ancien combattant de plus de 74 ans', 'cocher')); if (!r.c && this.yes('casL')) out.push(L('Case L · a élevé seul(e) un enfant', 'cocher')); }
+    if (this.has('sal') || this.has('ret')) out.push(H('Salaires et retraites · 2042'));
+    r.decl.forEach((x) => { if (x.sal) out.push(L(d2(x.d, 'Case 1AJ', 'Case 1BJ') + ' · salaires déclarant ' + x.d, e(x.sal))); if (x.sal && x.reels) out.push(L(d2(x.d, 'Case 1AK', 'Case 1BK') + ' · frais réels déclarant ' + x.d, e(x.fr))); });
+    if (this.has('sal')) out.push(L('Cases 1GH / 1HH · heures sup. exonérées', 'préremplies'));
+    if (this.has('ret')) [1, 2].forEach((d) => { if (this.n('pen' + d) && (d === 1 || r.c)) out.push(L(d2(d, 'Case 1AS', 'Case 1BS') + ' · retraite déclarant ' + d, e(this.n('pen' + d)))); });
+    if (r.r2) { out.push(H('Revenus de l\u2019étranger · 2047 puis 2042')); const t2 = this.raw('type2', 'sal'), m = r.mth2;
+      const box = t2 === 'priv' ? 'Case 1AM (1BM) · pension étrangère' : m === 'cif' ? (t2 === 'sal' ? 'Case 1AF (1BF) + case 8TK' : 'Case 1AL (1BL) + case 8TK') : m === 'te' ? (t2 === 'sal' ? 'Case 8TI · revenus exonérés pour le taux ' + V : 'Case 1AH (1BH) · pension exonérée pour le taux') : 'Formulaire 2047, selon la notice ' + V;
+      out.push(L(box, e(r.r2))); }
+    if (this.has('micro') || this.has('pro') || this.has('ba') || this.has('lmnp')) out.push(H('Revenus non salariés · 2042-C-PRO'));
+    if (r.ca) { const t = this.raw('typeE', 'serv'); out.push(L((this.yes('vl') ? { vente: 'Case 5TA', serv: 'Case 5TB', bnc: 'Case 5TE' } : { vente: 'Case 5KO', serv: 'Case 5KP', bnc: 'Case 5HQ' })[t] + ' · chiffre d\u2019affaires ' + V, e(r.ca))); }
+    if (this.has('pro')) out.push(L('Rubrique BIC, BNC ou BA au réel · résultat de la liasse', e(r.benef)));
+    if (this.has('ba')) out.push(L('Rubrique revenus agricoles, régime micro · recettes ' + V, e(this.n('baMoy'))));
+    if (this.has('lmnp')) { if (this.raw('regM', 'micro') === 'reel') out.push(L('Locations meublées non pro, régime réel · résultat (liasse 2031)', e(this.n('resM')))); else out.push(L({ long: 'Case 5NI', cl: 'Case 5NG', nc: 'Case 5NH' }[this.raw('typeM', 'long')] + ' · recettes meublé (micro-BIC)', e(this.n('loyM')))); }
+    if (this.has('fon') || r.loy || this.has('pvi')) out.push(H('Immobilier · 2042 et annexes'));
+    if (this.has('fon')) { if (this.raw('regF', 'micro') === 'reel') { const v = this.n('resF'); out.push(L(v >= 0 ? 'Case 4BA · bénéfice foncier (via 2044)' : 'Case 4BC · déficit imputable (via 2044)', e(Math.abs(v)))); } else out.push(L('Case 4BE · loyers bruts (micro-foncier)', e(this.n('loyF')))); }
+    if (r.loy) { const pt = this.norm(r.pays) === 'portugal', rl = r.reel, mm = r.mth;
+      if (mm === 'te') out.push(L(pt ? (rl ? 'Case 4EA · loyers étrangers, résultat net' : 'Case 4EB · loyers étrangers, recettes brutes') : (rl ? 'Case 4EA, ou 4BA + 4BL et 8TK, selon la convention' : 'Case 4EB, ou 4BE + 4BK et 8TK, selon la convention'), e(rl ? r.lnet : r.loy)));
+      else out.push(L('Formulaire 2047, puis case ' + (rl ? '4BA' : '4BE') + (mm === 'cie' ? ' et crédit 8VL… ' : ' ') + V, e(rl ? r.lnet : r.loy)));
+      out.push(L('Formulaire 2047 · détail des revenus étrangers', 'à remplir')); }
+    if (r.pvi) out.push(L('Case 3VZ · plus-value immobilière (calculée par le notaire)', e(r.pvi.pv * (1 - r.pvi.abIR))));
+    if (this.has('cap')) { out.push(H('Épargne et investissements · 2042')); if (r.div) out.push(L('Case 2DC · dividendes', e(r.div))); if (r.int) out.push(L('Case 2TR · intérêts', e(r.int))); if (r.pv) out.push(L('Case 3VG · plus-values (via 2074)', e(r.pv))); if (r.av) out.push(L('Case 2CH · gains d\u2019assurance-vie de plus de 8 ans ' + V, e(r.av))); if (this.n('ack')) out.push(L('Case 2CK · acompte déjà prélevé', e(this.n('ack')))); if (r.bar) out.push(L('Case 2OP · option pour le barème', 'cocher')); }
+    if (this.yes('cd')) { out.push(H('Charges déductibles · 2042')); if (this.n('penEnf')) out.push(L('Cases 6GI / 6GJ · pensions aux enfants majeurs', e(this.n('penEnf')))); if (this.n('penAut')) out.push(L('Case 6GP · autres pensions alimentaires', e(this.n('penAut')))); if (this.n('perV')) out.push(L('Cases 6NS / 6NT · versements PER', e(this.n('perV')))); }
+    if (this.yes('rd') || this.yes('rd2')) { out.push(H('Réductions et crédits · 2042 RICI'));
+      [['d75', 'Case 7UD · dons aide aux personnes'], ['d66', 'Case 7UF · autres dons'], ['emp', 'Case 7DB · emploi à domicile'], ['gar', 'Cases 7GA à 7GC · garde d\u2019enfants (1 par enfant)'], ['syn', 'Case 7AC (7AE) · cotisations syndicales'], ['ehp', 'Case 7CD · frais d\u2019Ehpad']].forEach((x) => { if (this.n(x[0])) out.push(L(x[1], e(this.n(x[0])))); });
+      [['col', 'Case 7EA · enfants au collège'], ['lyc', 'Case 7EC · enfants au lycée'], ['sup', 'Case 7EF · enfants dans le supérieur']].forEach((x) => { if (this.n(x[0])) out.push(L(x[1], String(Math.round(this.n(x[0]))))); }); }
+    out.push(H('Déjà payé')); out.push(L('Prélèvement à la source et avance', 'préremplis'));
+    return { name: 'Cases à remplir', cardLabel: 'Votre déclaration 2026', cardValue: out.filter((x) => x.isLine).length + ' lignes', cardSub: 'Les cases correspondent à vos réponses. Celles marquées « à vérifier » sont à confirmer dans la notice.', lines: out };
+  }
+
+  renderVals() {
+    const s = this.steps(), N = s.length, step = Math.min(this.state.step, N), r = this.compute();
+    const go = (i) => this.setState({ step: Math.max(0, Math.min(N, i)) });
+    const sel = 'border-radius:12px;padding:12px 15px;font-size:14px;font-weight:600;background:#EEF2FF;border:2px solid #1D4ED8;color:#1E3A8A;text-align:left';
+    const uns = 'border-radius:12px;padding:13px 16px;font-size:14px;background:#FFFFFF;border:1px solid #CBD5E1;color:#0F172A;text-align:left';
+    const KP = this.params(), vals = { rulesLabel: 'Règles : ' + KP.annee + ', vérifiées le ' + KP.verifie.split('-').reverse().join('/'), inWizard: step < N, inOverview: step >= N, estimate: this.eur(r.solde), prev: () => go(step - 1), toOverview: () => go(N), canBackToOverview: this.state.edited };
+    if (step < N) {
+      const st = s[step], g = st.gate ? this.raw(st.gate) : null, lastOfSec = step + 1 >= N || s[step + 1].sec !== st.sec;
+      vals.next = () => (this.state.edited && lastOfSec ? go(N) : go(step + 1));
+      vals.hasStepHint = false; vals.stepHint = '';
+      if (st.sec === 'fr') { const d = parseInt(st.title.slice(-1), 10), x = r.decl[d - 1]; if (x) { vals.hasStepHint = true; vals.stepHint = x.reels ? 'Frais réels du déclarant ' + d + ' : ' + this.eur(x.fr) + ', plus avantageux que l\u2019abattement de 10 % (' + this.eur(x.ab) + '). À déclarer case ' + (d === 1 ? '1AK' : '1BK') + ', en gardant le détail et les justificatifs.' : 'Frais réels du déclarant ' + d + ' : ' + this.eur(x.fr) + ', moins que l\u2019abattement de 10 % (' + this.eur(x.ab) + '). Rien à déclarer : l\u2019abattement s\u2019applique tout seul.'; } }
+      Object.assign(vals, { stepLabel: 'Étape ' + (step + 1) + ' sur ' + N, progress: Math.round((step + 1) / (N + 1) * 100) + '%', title: st.title, question: st.q, hasHelp: !!st.help, help: st.help || '', hasGate: !!st.gate, showFields: !st.gate || g === 'oui', nextLabel: step === N - 1 || (this.state.edited && lastOfSec) ? 'Voir la synthèse' : 'Continuer', gateYes: () => this.put(st.gate, 'oui'), gateNo: () => this.put(st.gate, 'non'), yesStyle: (g === 'oui' ? sel : uns) + ';width:100%;padding:16px;text-align:center', noStyle: (g === 'non' ? sel : uns) + ';width:100%;padding:16px;text-align:center' });
+      vals.fields = st.fields.map((f) => {
+        if (f.kind === 'multi') return { hasEx: false, ex: '', exOpen: false, exLabel: '', toggleEx: null, hasHint: false, hint: '', id: 'f-' + f.id, label: f.label, labelStyle: 'font-size:15px;font-weight:700;line-height:1.35;padding-top:8px', isNumber: false, isChoice: true, isText: false, isInfo: false, text: '', value: '', onChange: null, options: f.opts.map((op) => { const k = (f.key || f.id) + '_' + op[1], on = this.yes(k); return { label: (on ? '✓ ' : '') + op[0], style: on ? sel : uns, pick: () => this.put(k, on ? 'non' : 'oui') }; }) };
+        const cur = this.raw(f.id, f.def), h = f.kind === 'info' ? '' : this.hint(f.id, r), exT = f.kind === 'info' ? '' : this.ex(f.id), open = !!(this.state.ex && this.state.ex[f.id]);
+        return { hasEx: !!exT, ex: exT, exOpen: open && !!exT, exLabel: open ? 'Fermer' : 'C\u2019est quoi ?', toggleEx: () => this.setState({ ex: Object.assign({}, this.state.ex || {}, { [f.id]: !open }) }), hasHint: !!h, hint: h, id: 'f-' + f.id, label: f.label, labelStyle: 'font-size:14px;font-weight:500;line-height:1.35;padding-top:4px', isNumber: f.kind === 'number', isChoice: f.kind === 'choice', isText: f.kind === 'text', isInfo: f.kind === 'info', text: f.text || '', value: this.raw(f.id, ''), onChange: (ev) => this.put(f.id, ev.target.value), options: (f.opts || []).map((op) => ({ label: op[0], style: cur === op[1] ? sel : uns, pick: () => this.put(f.id, op[1]) })) };
+      });
+    } else {
+      vals.next = () => go(N);
+      const tab = this.state.tab, sec = this.section(tab, r), first = s.findIndex((x) => x.sec === tab);
+      const names = [['rev', 'Revenus'], ['fr', 'Frais'], ['immo', 'Immo'], ['cap', 'Épargne'], ['res', 'Résultat'], ['cases', 'Cases']];
+      Object.assign(vals, { secName: sec.name, cardLabel: sec.cardLabel, cardValue: sec.cardValue, cardSub: sec.cardSub, lines: sec.lines, hasAlerts: tab === 'res' && r.alerts.length > 0, alerts: r.alerts, isResTab: tab === 'res', reset: () => this.setState({ v: {}, step: 0, tab: 'res', edited: false }), editLabel: tab === 'cases' ? 'Modifier mes réponses' : first >= 0 ? 'Modifier : ' + sec.name.toLowerCase() : 'Ajouter des revenus', edit: () => this.setState({ step: Math.max(0, first), edited: first >= 0 }) });
+      vals.tabs = names.map((t) => ({ label: t[1], pick: () => this.setState({ tab: t[0] }), style: 'border:0;background:transparent;padding:12px 0;min-height:44px;font-size:11px;' + (t[0] === tab ? 'font-weight:700;color:#1D4ED8;box-shadow:inset 0 3px 0 #1D4ED8' : 'color:#475569') }));
+    }
+    return vals;
+  }
+}
+
+App.start();
+</script>
+</body>
+</html>
