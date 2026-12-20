@@ -1,5 +1,5 @@
 # Calcul de l’impôt sur le revenu (France)
 
-Appli autonome : https://tychris971.github.io/disr/
+Appli autonome : https://tychris971.github.io/Disr/
 
 Toutes les réponses restent dans le navigateur de la personne ; rien n’est envoyé.
