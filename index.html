@@ -19,7 +19,138 @@ button{-webkit-tap-highlight-color:transparent}
 <body>
 <div id="app"></div>
 <template id="tpl">
-<div id="root" style="width:100%;max-width:520px;margin:0 auto;height:100vh;height:100dvh;box-sizing:border-box;background:#F4F5F7;color:#0F172A;display:flex;flex-direction:column">
+<div id="root" style="width:100%;max-width:520px;margin:0 auto;height:100vh;height:100dvh;box-sizing:border-box;position:relative;background:#F4F5F7;color:#0F172A;display:flex;flex-direction:column">
+
+  <sc-if value="{{inHome}}">
+    <div style="flex:1;overflow:auto;padding:34px 22px 24px;display:flex;flex-direction:column;gap:20px">
+      <div style="flex:none;width:56px;height:56px;border-radius:16px;background:#1D4ED8;display:flex;align-items:center;justify-content:center;color:#FFFFFF">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h2M14 18h2"/></svg>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <span style="font-size:13px;font-weight:600;color:#1D4ED8">{{homeTag}}</span>
+        <h1 style="margin:0;font-size:29px;line-height:1.2;font-weight:700;letter-spacing:-0.5px">Estimez votre impôt sur le revenu</h1>
+      </div>
+      <p style="margin:0;font-size:15px;line-height:1.5;color:#475569">Répondez à quelques questions simples : l'appli calcule votre impôt et vous dit quelles cases remplir sur votre déclaration.</p>
+      <div style="background:#FFFFFF;border-radius:18px;padding:4px 16px;display:flex;flex-direction:column">
+        <div style="display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid #E2E8F0">
+          <div style="flex:none;width:36px;height:36px;border-radius:10px;background:#EFF6FF;color:#1D4ED8;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></div>
+          <div style="display:flex;flex-direction:column;gap:2px"><b style="font-size:15px">Pas à pas</b><span style="font-size:13.5px;color:#475569;line-height:1.45">Seules les questions qui vous concernent sont posées, avec une explication si un mot est technique.</span></div>
+        </div>
+        <div style="display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid #E2E8F0">
+          <div style="flex:none;width:36px;height:36px;border-radius:10px;background:#EFF6FF;color:#1D4ED8;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 12l3 3 5-6"/></svg></div>
+          <div style="display:flex;flex-direction:column;gap:2px"><b style="font-size:15px">Les cases à remplir</b><span style="font-size:13.5px;color:#475569;line-height:1.45">Pour chaque montant : la case de la déclaration et le chiffre à y mettre.</span></div>
+        </div>
+        <div style="display:flex;gap:14px;align-items:flex-start;padding:14px 0">
+          <div style="flex:none;width:36px;height:36px;border-radius:10px;background:#EFF6FF;color:#1D4ED8;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg></div>
+          <div style="display:flex;flex-direction:column;gap:2px"><b style="font-size:15px">Tous les cas courants</b><span style="font-size:13.5px;color:#475569;line-height:1.45">Salaires, frais réels, loyers, épargne, revenus de l'étranger…</span></div>
+        </div>
+      </div>
+      <div style="background:#ECFDF5;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.45;color:#065F46;display:flex;gap:10px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+        <span>Vos réponses restent sur cet appareil. Rien n'est envoyé, aucun compte n'est nécessaire.<br><b>Conseil :</b> ajoutez l'appli à l'écran d'accueil (Partager → « Sur l'écran d'accueil »). Sinon Safari peut effacer vos réponses après 7 jours sans visite. Pensez aussi à exporter vos scénarios.</span>
+      </div>
+      <sc-if value="{{isLocked}}">
+        <div style="background:#FFFFFF;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px">
+          <b style="font-size:15px">Vos réponses sont protégées par un code</b>
+          <label for="h-unlock" style="font-size:13px;color:#475569">Entrez votre code personnel</label>
+          <input id="h-unlock" type="password" autocomplete="off" value="{{unlockCode}}" data-on-change="{{onUnlockCode}}" style="box-sizing:border-box;width:100%;border:1px solid #CBD5E1;border-radius:12px;padding:13px 14px;font-size:17px;background:#FFFFFF;color:#0F172A">
+          <sc-if value="{{hasMsg}}"><span style="font-size:13px;color:#B91C1C">{{msg}}</span></sc-if>
+          <button data-on-click="{{unlock}}" style="width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:600;background:#1D4ED8;color:#FFFFFF">{{unlockLabel}}</button>
+          <button data-on-click="{{forgot}}" style="border:0;background:transparent;color:#B91C1C;font-size:13px;padding:8px">{{forgotLabel}}</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{notLocked}}">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button data-on-click="{{start}}" style="width:100%;border:0;border-radius:14px;padding:16px;font-size:16px;font-weight:600;background:#1D4ED8;color:#FFFFFF">{{startLabel}}</button>
+          <sc-if value="{{hasSaved}}">
+            <button data-on-click="{{newStart}}" style="width:100%;border:1px solid #CBD5E1;border-radius:14px;padding:14px;font-size:15px;font-weight:600;background:#FFFFFF;color:#0F172A">Nouvelle saisie (efface les réponses)</button>
+          </sc-if>
+        </div>
+        <div style="background:#FFFFFF;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px">
+          <sc-if value="{{isProt}}">
+            <b style="font-size:15px;color:#065F46">Code personnel activé</b>
+            <span style="font-size:13px;color:#475569;line-height:1.45">Vos réponses sont chiffrées sur cet appareil. Elles se verrouillent quand vous fermez la page ou après 10 minutes sans activité.</span>
+            <button data-on-click="{{removeCode}}" style="border:1px solid #CBD5E1;border-radius:12px;padding:11px;font-size:14px;background:#FFFFFF;color:#0F172A">Retirer le code</button>
+          </sc-if>
+          <sc-if value="{{notProt}}">
+            <button data-on-click="{{toggleCode}}" aria-expanded="{{codeOpen}}" style="border:0;background:transparent;padding:0;text-align:left;font-size:15px;font-weight:600;color:#1D4ED8">Protéger mes réponses par un code (conseillé)</button>
+            <sc-if value="{{codeOpen}}">
+              <span style="font-size:13px;color:#334155;line-height:1.5"><b>Pourquoi ?</b> Vos réponses (revenus, loyers…) sont enregistrées sur cet appareil. Avec un code, elles sont chiffrées : sans lui, personne ne peut les lire, même si l'appareil est perdu, volé ou partagé.</span>
+              <span style="font-size:13px;color:#7C2D12;line-height:1.5;background:#FFF7ED;border-radius:10px;padding:10px 12px"><b>Attention :</b> le code n'est enregistré nulle part. Si vous l'oubliez, personne ne pourra le retrouver et il faudra tout ressaisir.</span>
+              <label for="h-c1" style="font-size:13px;color:#475569">Choisissez un code (au moins 6 caractères, avec des lettres et des chiffres)</label>
+              <input id="h-c1" type="password" autocomplete="new-password" value="{{c1}}" data-on-change="{{onC1}}" style="box-sizing:border-box;width:100%;border:1px solid #CBD5E1;border-radius:12px;padding:13px 14px;font-size:17px;background:#FFFFFF;color:#0F172A">
+              <label for="h-c2" style="font-size:13px;color:#475569">Retapez le code</label>
+              <input id="h-c2" type="password" autocomplete="new-password" value="{{c2}}" data-on-change="{{onC2}}" style="box-sizing:border-box;width:100%;border:1px solid #CBD5E1;border-radius:12px;padding:13px 14px;font-size:17px;background:#FFFFFF;color:#0F172A">
+              <sc-if value="{{hasMsg}}"><span style="font-size:13px;color:#B91C1C">{{msg}}</span></sc-if>
+              <button data-on-click="{{enableCode}}" style="width:100%;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:600;background:#0F172A;color:#FFFFFF">Activer le code</button>
+            </sc-if>
+          </sc-if>
+        </div>
+      </sc-if>
+      <span style="font-size:12px;color:#64748B;line-height:1.5;text-align:center">Environ 5 à 10 minutes · Estimation qui ne remplace pas le simulateur officiel d'impots.gouv.fr<br>{{rulesLabel}}</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{inScen}}">
+    <div style="padding:22px 20px 8px;display:flex;align-items:center;gap:10px">
+      <button data-on-click="{{backOv}}" aria-label="Retour à la synthèse" style="width:44px;height:44px;border-radius:12px;border:1px solid #CBD5E1;background:#FFFFFF;color:#0F172A;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <h1 style="margin:0;font-size:24px;font-weight:700">{{scTitle}}</h1>
+    </div>
+    <div style="flex:1;overflow:auto;padding:8px 20px 20px;display:flex;flex-direction:column;gap:14px">
+      <sc-if value="{{isList}}">
+        <span style="font-size:13px;color:#475569;line-height:1.45">Enregistrez plusieurs situations pour les comparer. Cochez 2 ou 3 scénarios puis touchez « Comparer ».</span>
+        <div style="background:#FFFFFF;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+          <label for="sc-name" style="font-size:13px;color:#475569">Nom du scénario ouvert</label>
+          <input id="sc-name" value="{{curName}}" data-on-change="{{onName}}" style="box-sizing:border-box;width:100%;border:1px solid #CBD5E1;border-radius:12px;padding:12px 14px;font-size:16px;background:#FFFFFF;color:#0F172A">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button data-on-click="{{dup}}" style="border:1px solid #CBD5E1;border-radius:12px;padding:11px;font-size:14px;font-weight:600;background:#FFFFFF;color:#0F172A">Dupliquer</button>
+            <button data-on-click="{{addNew}}" style="border:1px solid #CBD5E1;border-radius:12px;padding:11px;font-size:14px;font-weight:600;background:#FFFFFF;color:#0F172A">Nouveau (vide)</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{scList}}" as="x">
+            <div style="{{x.box}}">
+              <div style="display:flex;align-items:center;gap:12px">
+                <button data-on-click="{{x.toggle}}" aria-pressed="{{x.sel}}" aria-label="{{x.selLabel}}" style="{{x.chk}}">{{x.chkTxt}}</button>
+                <div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:15px">{{x.name}}</b><span style="font-size:13px;color:#475569">{{x.sub}}</span></div>
+                <b style="font-size:16px;white-space:nowrap">{{x.solde}}</b>
+              </div>
+              <div style="display:flex;gap:8px">
+                <sc-if value="{{x.notCur}}"><button data-on-click="{{x.open}}" style="flex:1;border:1px solid #BFDBFE;border-radius:10px;padding:9px;font-size:13px;font-weight:600;background:#EFF6FF;color:#1D4ED8">Ouvrir</button></sc-if>
+                <sc-if value="{{x.isCur}}"><span style="flex:1;padding:9px;font-size:13px;color:#065F46;font-weight:600">Ouvert actuellement</span></sc-if>
+                <sc-if value="{{x.canDel}}"><button data-on-click="{{x.del}}" style="border:0;background:transparent;padding:9px;font-size:13px;color:#B91C1C">{{x.delLabel}}</button></sc-if>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <button data-on-click="{{compare}}" style="{{cmpStyle}}">{{cmpLabel}}</button>
+        <div style="background:#FFFFFF;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+          <b style="font-size:14px">Sauvegarde</b>
+          <span style="font-size:13px;color:#475569;line-height:1.45">{{expHelp}}</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button data-on-click="{{doExport}}" style="border:1px solid #CBD5E1;border-radius:12px;padding:11px;font-size:14px;font-weight:600;background:#FFFFFF;color:#0F172A">Exporter</button>
+            <button data-on-click="{{doImport}}" style="border:1px solid #CBD5E1;border-radius:12px;padding:11px;font-size:14px;font-weight:600;background:#FFFFFF;color:#0F172A">Importer</button>
+          </div>
+          <sc-if value="{{needImpCode}}">
+            <label for="sc-impc" style="font-size:13px;color:#475569">Ce fichier est protégé : entrez le code utilisé lors de l'export</label>
+            <input id="sc-impc" type="password" autocomplete="off" value="{{impCode}}" data-on-change="{{onImpCode}}" style="box-sizing:border-box;width:100%;border:1px solid #CBD5E1;border-radius:12px;padding:12px 14px;font-size:16px;background:#FFFFFF;color:#0F172A">
+            <button data-on-click="{{impDecrypt}}" style="border:0;border-radius:12px;padding:11px;font-size:14px;font-weight:600;background:#0F172A;color:#FFFFFF">Importer le fichier</button>
+          </sc-if>
+          <sc-if value="{{hasScMsg}}"><span style="font-size:13px;color:#1E3A8A">{{scMsg}}</span></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{isCmp}}">
+        <div style="background:#FFFFFF;border-radius:16px;padding:4px 12px;overflow-x:auto">
+          <div style="{{cmpGrid}}">
+            <sc-for list="{{cmpCells}}" as="k">
+              <div style="{{k.st}}">{{k.t}}</div>
+            </sc-for>
+          </div>
+        </div>
+        <span style="font-size:12.5px;color:#475569;line-height:1.45">La dernière ligne montre l'écart avec le premier scénario : un montant négatif veut dire que vous payez moins.</span>
+      </sc-if>
+    </div>
+  </sc-if>
 
   <sc-if value="{{inWizard}}">
     <div style="padding:22px 20px 10px;display:flex;align-items:center;gap:10px">
@@ -100,6 +231,7 @@ button{-webkit-tap-highlight-color:transparent}
     <div style="padding:26px 20px 8px;display:flex;flex-direction:column;gap:2px">
       <span style="font-size:13px;color:#475569">Synthèse · impôt 2026 sur les revenus 2025</span>
       <h1 style="margin:0;font-size:26px;font-weight:700">{{secName}}</h1>
+      <button data-on-click="{{openScen}}" style="align-self:flex-start;margin-top:6px;border:1px solid #BFDBFE;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;background:#EFF6FF;color:#1D4ED8">Scénario : {{curName}} · Comparer ›</button>
     </div>
     <div style="flex:1;overflow:auto;padding:10px 20px 16px;display:flex;flex-direction:column;gap:14px">
       <div style="background:#0F172A;color:#FFFFFF;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:6px">
@@ -127,6 +259,7 @@ button{-webkit-tap-highlight-color:transparent}
       </div>
       <button data-on-click="{{edit}}" style="width:100%;border:1px solid #CBD5E1;border-radius:14px;padding:14px;font-size:15px;font-weight:600;background:#FFFFFF;color:#1D4ED8">{{editLabel}}</button>
       <sc-if value="{{isResTab}}">
+        <sc-if value="{{isProtOv}}"><button data-on-click="{{lockNow}}" style="width:100%;border:1px solid #CBD5E1;border-radius:14px;padding:12px;font-size:14px;background:#FFFFFF;color:#0F172A">Verrouiller maintenant</button></sc-if>
         <button data-on-click="{{reset}}" style="width:100%;border:0;border-radius:14px;padding:12px;font-size:14px;background:transparent;color:#B91C1C">Effacer toutes mes réponses</button>
       </sc-if>
       <span style="font-size:12px;color:#475569;line-height:1.5">{{rulesLabel}}. Estimation qui ne remplace pas le simulateur officiel de impots.gouv.fr.</span>
@@ -136,6 +269,52 @@ button{-webkit-tap-highlight-color:transparent}
         <button data-on-click="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
       </sc-for>
     </nav>
+  </sc-if>
+  <sc-if value="{{showHelpBtn}}">
+    <button data-on-click="{{openHelp}}" aria-label="Ouvrir l'aide" style="position:absolute;right:16px;bottom:{{helpBtnBottom}};width:52px;height:52px;border-radius:26px;border:0;background:#0F172A;color:#FFFFFF;font-size:22px;font-weight:700;box-shadow:0 6px 18px rgba(15,23,42,0.25);z-index:5">?</button>
+  </sc-if>
+  <sc-if value="{{helpOpen}}">
+    <div role="dialog" aria-label="Aide" style="position:absolute;inset:0;background:#F4F5F7;z-index:10;display:flex;flex-direction:column">
+      <div style="padding:22px 20px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <h1 style="margin:0;font-size:24px;font-weight:700">Aide</h1>
+        <button data-on-click="{{closeHelp}}" style="border:1px solid #CBD5E1;border-radius:12px;padding:10px 14px;background:#FFFFFF;color:#0F172A;font-size:14px;font-weight:600">Fermer</button>
+      </div>
+      <div style="padding:0 20px 10px">
+        <label for="help-q" style="position:absolute;left:-9999px">Votre question</label>
+        <input id="help-q" value="{{hq}}" data-on-change="{{onHq}}" placeholder="Posez votre question… ex. : tickets resto" style="box-sizing:border-box;width:100%;border:1px solid #CBD5E1;border-radius:12px;padding:13px 14px;font-size:16px;background:#FFFFFF;color:#0F172A">
+      </div>
+      <div style="flex:1;overflow:auto;padding:4px 20px 20px;display:flex;flex-direction:column;gap:14px">
+        <sc-if value="{{hasHelpHead}}"><b style="font-size:13px;color:#1D4ED8">{{helpHead}}</b></sc-if>
+        <sc-if value="{{noResult}}"><span style="font-size:14px;color:#475569;line-height:1.45">Aucune réponse trouvée. Essayez avec d'autres mots, parcourez les thèmes ci-dessous ou utilisez les contacts officiels en bas.</span></sc-if>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <sc-for list="{{hItems}}" as="h">
+            <div style="background:#FFFFFF;border-radius:14px;padding:4px 14px">
+              <button data-on-click="{{h.toggle}}" aria-expanded="{{h.open}}" style="width:100%;border:0;background:transparent;padding:11px 0;text-align:left;font-size:14.5px;font-weight:600;color:#0F172A;display:flex;justify-content:space-between;gap:10px"><span>{{h.q}}</span><span style="color:#1D4ED8">{{h.sign}}</span></button>
+              <sc-if value="{{h.open}}">
+                <div style="padding:0 0 12px;display:flex;flex-direction:column;gap:8px">
+                  <span style="font-size:13.5px;color:#334155;line-height:1.5">{{h.a}}</span>
+                  <sc-if value="{{h.canGo}}"><button data-on-click="{{h.go}}" style="align-self:flex-start;border:1px solid #BFDBFE;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;background:#EFF6FF;color:#1D4ED8">Aller à cette étape</button></sc-if>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{showThemes}}">
+          <b style="font-size:13px;color:#1D4ED8">Tous les thèmes</b>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{themes}}" as="t">
+              <button data-on-click="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <div style="background:#FFFFFF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.45">
+          <b>Vous n'avez pas trouvé ?</b>
+          <a href="https://www.impots.gouv.fr/particulier" target="_blank" rel="noopener">impots.gouv.fr : messagerie de votre espace particulier</a>
+          <a href="https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2026/" target="_blank" rel="noopener">Simulateur officiel de l'impôt</a>
+          <a href="tel:0809401401">Téléphone : 0 809 401 401 (service gratuit + prix d'un appel)</a>
+        </div>
+      </div>
+    </div>
   </sc-if>
 </div>
 </template>
@@ -180,9 +359,153 @@ const App={
 
 
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { step: 0, v: {}, tab: 'res', edited: false }; }
-  componentDidMount() { try { const s = window.localStorage.getItem('impot2026-general-v1'); if (s) { const o = JSON.parse(s); this.setState({ v: o.v || {}, step: o.step || 0, tab: o.tab || 'res', edited: !!o.edited }); } } catch (e) {} }
-  componentDidUpdate() { try { window.localStorage.setItem('impot2026-general-v1', JSON.stringify({ v: this.state.v, step: this.state.step, tab: this.state.tab, edited: this.state.edited })); } catch (e) {} }
+  constructor(props) { super(props); this.state = { step: 0, v: {}, scen: [{ id: 1, name: 'Ma situation', v: {} }], cur: 1, screen: '', sel: [], tab: 'res', edited: false, home: true, locked: false, prot: false, codeOpen: false, c1: '', c2: '', unlockCode: '', msg: '', forgotAsk: false, help: false, hq: '', hOpen: -1, hTheme: '' }; }
+  componentDidMount() {
+    try { const s = window.localStorage.getItem(this.SK); if (s) { const o = JSON.parse(s); if (o.enc) this.setState({ locked: true, prot: true }); else this.setState(this.fromData(o)); } } catch (e) {}
+    this.ready = true;
+  }
+  componentDidUpdate() {
+    if (!this.ready || this.state.locked) return;
+    const data = this.toData();
+    if (this.state.prot && this.key) { clearTimeout(this.saveT); this.saveT = setTimeout(() => this.encSave(data), 250); this.armLock(); }
+    else if (!this.state.prot) { try { window.localStorage.setItem(this.SK, JSON.stringify(data)); } catch (e) {} }
+  }
+  get SK() { return 'impot2026-general-v1'; }
+  b64(u) { let s = ''; new Uint8Array(u).forEach((x) => { s += String.fromCharCode(x); }); return btoa(s); }
+  unb64(t) { const s = atob(t), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  async derive(code, salt) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: 310000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async encSave(data) {
+    if (!this.key) return;
+    try { window.localStorage.setItem(this.SK, JSON.stringify(await this.encryptBlob(data))); } catch (e) {}
+  }
+  armLock() { clearTimeout(this.lockT); this.lockT = setTimeout(() => this.lock(), 10 * 60 * 1000); }
+  lock() { clearTimeout(this.lockT); clearTimeout(this.saveT); const d = this.toData(); const k = this.key; this.encSave(d).then(() => { if (this.key === k) { this.key = null; this.setState({ v: {}, scen: [], step: 0, locked: true, home: true, screen: '', unlockCode: '', msg: '' }); } }); }
+  async unlock() {
+    try {
+      const o = JSON.parse(window.localStorage.getItem(this.SK) || '{}'); const key = await this.derive(this.state.unlockCode || '', this.unb64(o.salt));
+      const d = await this.decryptBlob(o, key);
+      this.key = key; this.salt = o.salt; this.setState(Object.assign({ locked: false, unlockCode: '', msg: '', forgotAsk: false }, this.fromData(d))); this.armLock();
+    } catch (e) { this.setState({ msg: 'Code incorrect. Réessayez.', unlockCode: '' }); }
+  }
+  async enableCode() {
+    const a = this.state.c1 || '', b = this.state.c2 || '';
+    if (a.length < 6 || !/[A-Za-z\u00C0-\u017F]/.test(a) || !/[0-9]/.test(a)) return this.setState({ msg: 'Le code doit faire au moins 6 caractères, avec des lettres et des chiffres.' });
+    if (a !== b) return this.setState({ msg: 'Les deux codes ne sont pas identiques.' });
+    try { const salt = crypto.getRandomValues(new Uint8Array(16)); this.key = await this.derive(a, salt); this.salt = this.b64(salt); this.setState({ prot: true, codeOpen: false, c1: '', c2: '', msg: '' }); }
+    catch (e) { this.setState({ msg: 'Votre navigateur ne permet pas le chiffrement.' }); }
+  }
+  async encryptBlob(data) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, this.key, new TextEncoder().encode(JSON.stringify(data))); return { enc: 1, salt: this.salt, iv: this.b64(iv), data: this.b64(ct) }; }
+  async decryptBlob(o, key) { const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: this.unb64(o.iv) }, key, this.unb64(o.data)); return JSON.parse(new TextDecoder().decode(pt)); }
+  fromData(o) {
+    let scen = Array.isArray(o.scen) && o.scen.length ? o.scen : [{ id: 1, name: 'Ma situation', v: o.v || {} }];
+    const cur = scen.some((x) => x.id === o.cur) ? o.cur : scen[0].id;
+    return { scen: scen, cur: cur, v: (scen.find((x) => x.id === cur) || scen[0]).v || {}, step: o.step || 0, tab: o.tab || 'res', edited: !!o.edited };
+  }
+  syncScen() { const st = this.state, sc = (st.scen && st.scen.length ? st.scen : [{ id: 1, name: 'Ma situation', v: {} }]).map((x) => (x.id === (st.cur || 1) ? Object.assign({}, x, { v: st.v }) : x)); return sc; }
+  toData() { return { scen: this.syncScen(), cur: this.state.cur || 1, step: this.state.step, tab: this.state.tab, edited: this.state.edited }; }
+  computeFor(v) { const keep = this.state.v; this.state.v = v || {}; let r; try { r = this.compute(); } finally { this.state.v = keep; } return r; }
+  newId() { return (this.state.scen || []).reduce((m, x) => Math.max(m, x.id), 0) + 1; }
+  async doExport() {
+    const data = this.toData(); let out = data, prot = false;
+    try { if (this.state.prot && this.key) { out = await this.encryptBlob(data); prot = true; } } catch (e) {}
+    const blob = new Blob([JSON.stringify(Object.assign({ app: 'impot-revenu', version: 1 }, out))], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'scenarios-impot' + (prot ? '-proteges' : '') + '.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    this.setState({ scMsg: prot ? 'Fichier exporté, chiffré avec votre code.' : 'Fichier exporté. Il n\u2019est pas protégé : gardez-le en lieu sûr (ou activez le code personnel avant d\u2019exporter).' });
+  }
+  doImport() {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+    inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { try { const o = JSON.parse(rd.result); if (o.enc) this.setState({ impBlob: o, impCode: '', scMsg: '' }); else this.mergeImport(o); } catch (e) { this.setState({ scMsg: 'Ce fichier n\u2019est pas un export de l\u2019appli.' }); } }; rd.readAsText(f); };
+    inp.click();
+  }
+  async impDecrypt() {
+    try { const o = this.state.impBlob, key = await this.derive(this.state.impCode || '', this.unb64(o.salt)); const d = await this.decryptBlob(o, key); this.setState({ impBlob: null, impCode: '' }); this.mergeImport(d); }
+    catch (e) { this.setState({ scMsg: 'Code incorrect pour ce fichier.', impCode: '' }); }
+  }
+  mergeImport(o) {
+    if (!Array.isArray(o.scen)) return this.setState({ scMsg: 'Ce fichier ne contient pas de scénarios.' });
+    let id = this.newId(); const add = o.scen.map((x) => ({ id: id++, name: (x.name || 'Scénario') + ' (importé)', v: x.v || {} }));
+    this.setState({ scen: this.syncScen().concat(add), scMsg: add.length + ' scénario(s) importé(s).' });
+  }
+  faq() {
+    const K = this.params(), e = (x) => Math.round(x).toLocaleString('fr-FR') + ' €', p = (x) => String(Math.round(x * 1000) / 10).replace('.', ',') + ' %', F = K.fraisReels;
+    return [
+      ['fam', 'C\u2019est quoi une part fiscale ?', 'Le nombre de parts dépend de votre famille : 1 pour une personne seule, 2 pour un couple, + 0,5 par enfant pour les 2 premiers et + 1 à partir du 3e. Votre revenu est divisé par ce nombre avant d\u2019appliquer le barème : plus de parts = moins d\u2019impôt.', 'quotient familial nombre parts demi-part', 'sit'],
+      ['fam', 'Marié(e) ou pacsé(e) : une ou deux déclarations ?', 'Une seule déclaration commune pour le couple, avec deux colonnes (déclarant 1 et 2). L\u2019année du mariage ou du Pacs, vous pouvez choisir entre une déclaration commune ou deux séparées.', 'mariage pacs couple commune separee', 'sit'],
+      ['fam', 'Je vis en couple sans être marié(e) ni pacsé(e)', 'Chacun fait sa propre déclaration et choisit « Célibataire ». Chaque enfant n\u2019est déclaré que par un seul des deux parents.', 'concubinage union libre concubin', 'sit'],
+      ['fam', 'Qui compte comme enfant à charge ?', 'Les enfants mineurs, et les majeurs de moins de 21 ans (moins de 25 ans s\u2019ils étudient) qui demandent leur rattachement. Un enfant handicapé reste à charge quel que soit son âge.', 'enfant charge majeur rattache etudiant', 'enf'],
+      ['fam', 'C\u2019est quoi la garde alternée ?', 'L\u2019enfant vit à part égale chez ses deux parents séparés. Chaque parent compte alors la moitié des parts et de certaines réductions (scolarité, garde).', 'residence alternee garde partagee separe', 'alt'],
+      ['fam', 'C\u2019est quoi la case T (parent isolé) ?', 'Vous vivez seul(e) avec vos enfants, sans être en couple. Vous gagnez une demi-part de plus, avec un avantage limité à ' + e(K.qf.isoleDouble) + '.', 'parent isole case t seul enfants', 'iso'],
+      ['fam', 'J\u2019ai plus de 65 ans : ai-je un avantage ?', 'Oui si vos revenus sont modestes : un abattement de ' + e(K.agees.abat1) + ' si le revenu net du foyer ne dépasse pas ' + e(K.agees.seuil1) + ', de ' + e(K.agees.abat2) + ' jusqu\u2019à ' + e(K.agees.seuil2) + '. Il est automatique, rien à déclarer.', 'age senior retraite 65 ans abattement personne agee', 'ne1'],
+      ['fam', 'Carte d\u2019invalidité : qu\u2019est-ce que ça change ?', 'Une demi-part de plus (case P ou F), et, si vos revenus sont modestes, le même abattement que les plus de 65 ans.', 'invalidite handicap cmi carte demi-part', 'inv1'],
+      ['fam', 'C\u2019est quoi la case L ?', 'Vous vivez seul(e) et avez élevé seul(e) un enfant pendant au moins 5 ans, aujourd\u2019hui majeur et non rattaché. Vous gardez une demi-part, avec un avantage limité à ' + e(K.qf.casL) + '.', 'case l ancien parent seul enfant majeur', 'casL'],
+      ['fam', 'Mon conjoint est décédé : que déclarer ?', 'L\u2019année du décès, une déclaration commune jusqu\u2019à la date du décès, puis une déclaration à votre nom. Avec des enfants à charge, un veuf ou une veuve garde les parts d\u2019un couple. Contactez votre centre des impôts pour ce cas.', 'veuf veuve deces conjoint', 'sit'],
+      ['sal', 'C\u2019est quoi le net imposable ?', 'Le montant de salaire à déclarer. Il figure en cumul annuel sur la fiche de paie de décembre. Il est un peu plus élevé que le net payé sur votre compte, car une partie de la CSG n\u2019est pas déductible.', 'net imposable fiche paie salaire cumul decembre', 'sal'],
+      ['sal', 'La déclaration est préremplie : dois-je tout ressaisir ?', 'Non. Vérifiez seulement les montants préremplis (salaires, retraites, chômage) et corrigez-les s\u2019ils sont faux. L\u2019appli vous indique les cases pour comparer.', 'prerempli preremplie verifier', 'sal'],
+      ['sal', 'Les heures supplémentaires sont-elles imposées ?', 'Elles sont exonérées jusqu\u2019à 7 500 € par an et par personne. Ce montant est prérempli case 1GH (1HH) : ne l\u2019ajoutez pas au salaire.', 'heures supplementaires sup exonerees 1gh', 'sal'],
+      ['sal', 'Le chômage est-il imposable ?', 'Oui, les allocations chômage s\u2019ajoutent aux salaires (case 1AP). Elles bénéficient aussi de l\u2019abattement de 10 %.', 'chomage france travail allocations 1ap', 'sal'],
+      ['sal', 'C\u2019est quoi l\u2019abattement de 10 % ?', 'Une déduction automatique pour vos frais professionnels : 10 % du salaire, au minimum ' + e(K.salaires.abatMin) + ' et au maximum ' + e(K.salaires.abatMax) + ' par personne. Rien à faire, sauf si vous déclarez vos frais réels.', 'abattement 10 forfait deduction frais', 'sal'],
+      ['sal', 'Retraite : quel abattement ?', 'Les retraites ont leur propre abattement de 10 %, au minimum ' + e(K.retraites.abatMin) + ' par personne et au maximum ' + e(K.retraites.abatMax) + ' pour tout le foyer.', 'retraite pension abattement 10 1as', 'pen'],
+      ['sal', 'C\u2019est quoi un revenu exceptionnel ?', 'Un revenu ponctuel qui ne revient pas chaque année (indemnité de départ, prime de départ en retraite…). Il peut être imposé avec le « système du quotient » pour éviter de changer de tranche.', 'exceptionnel quotient indemnite depart prime', 'exc'],
+      ['fr', 'Frais réels ou 10 % : que choisir ?', 'L\u2019appli compare pour vous et garde le plus avantageux. Les frais réels valent le coup surtout si vous faites beaucoup de kilomètres ou payez vos repas.', 'frais reels choisir comparer avantageux', 'dist'],
+      ['fr', 'Comment sont calculés les kilomètres ?', 'Avec le barème kilométrique officiel, selon la puissance de la voiture : distance aller simple × 2 × jours travaillés. Au-delà de ' + F.kmMaxSansJustif + ' km aller, il faut justifier l\u2019éloignement. +' + p(F.majElec) + ' pour une voiture électrique.', 'kilometres bareme kilometrique voiture trajet distance', 'dist'],
+      ['fr', 'Où trouver la puissance fiscale (CV) ?', 'Sur la carte grise, case P.6.', 'chevaux cv puissance carte grise p6', 'cv'],
+      ['fr', 'Combien compte un repas ?', 'Sans justificatif : ' + String(F.repasDomicile).replace('.', ',') + ' € par repas. Avec factures : le prix payé moins ' + String(F.repasDomicile).replace('.', ',') + ' €, dans la limite de ' + String(F.repasPlafond).replace('.', ',') + ' € par repas.', 'repas midi cantine restaurant dejeuner', 'nrep'],
+      ['fr', 'J\u2019ai des titres-restaurant : qu\u2019est-ce que ça change ?', 'La part payée par l\u2019employeur est retirée de chaque repas déduit. L\u2019appli le fait si vous l\u2019indiquez.', 'tickets resto titres restaurant carte swile', 'tick'],
+      ['fr', 'Télétravail : que puis-je déduire ?', String(F.teleJour).replace('.', ',') + ' € par jour de télétravail, au maximum ' + String(F.teleAn).replace('.', ',') + ' € par an, si votre employeur ne vous verse pas déjà une indemnité.', 'teletravail domicile maison jour', 'tele'],
+      ['fr', 'Quels justificatifs garder ?', 'Gardez 3 ans : attestation de l\u2019employeur (jours, télétravail), carte grise, factures de repas, et tout ce qui justifie une distance de plus de 40 km.', 'justificatif preuve controle garder', 'dist'],
+      ['immo', 'Micro-foncier ou réel : que choisir ?', 'Micro : ' + p(K.foncier.microAbat) + ' de vos loyers sont retirés d\u2019office, sans justificatif (possible jusqu\u2019à ' + e(K.foncier.microPlafond) + ' de loyers). Réel : vous déduisez vos vraies charges. Le réel est meilleur si vos charges dépassent 30 % des loyers.', 'micro foncier reel choisir location vide', 'regF'],
+      ['immo', 'Quelles charges sont déductibles au réel ?', 'Intérêts d\u2019emprunt, travaux d\u2019entretien et de réparation, taxe foncière (hors ordures ménagères), assurance, frais de gestion, charges de copropriété non récupérables.', 'charges deductibles travaux interets taxe fonciere', 'resF'],
+      ['immo', 'C\u2019est quoi un déficit foncier ?', 'Quand vos charges dépassent vos loyers au réel. Jusqu\u2019à ' + e(K.foncier.deficitMax) + ' (hors intérêts) se déduisent de vos autres revenus ; le reste est reporté sur les loyers des 10 années suivantes.', 'deficit foncier charges superieures', 'resF'],
+      ['immo', 'Location meublée : comment est-elle imposée ?', 'En micro-BIC, ' + p(K.lmnp.abatLong) + ' des loyers sont retirés d\u2019office (' + p(K.lmnp.abatNonClasse) + ' pour un meublé de tourisme non classé). Au réel, il faut une comptabilité (souvent avec un comptable) mais l\u2019amortissement réduit fortement l\u2019impôt.', 'meuble lmnp airbnb location saisonniere bic', 'regM'],
+      ['immo', 'Airbnb ou location saisonnière ?', 'C\u2019est une location meublée. Pour un meublé de tourisme non classé, l\u2019abattement micro est de ' + p(K.lmnp.abatNonClasse) + ' jusqu\u2019à ' + e(K.lmnp.plafondNonClasse) + ' de recettes.', 'airbnb abritel saisonnier tourisme classe', 'typeM'],
+      ['immo', 'Je vends ma résidence principale : suis-je imposé ?', 'Non, la vente de votre résidence principale est exonérée. Rien à déclarer.', 'vente residence principale exoneree plus-value', 'rp'],
+      ['immo', 'Vente d\u2019une résidence secondaire ou d\u2019un logement loué', 'La plus-value est taxée à ' + p(K.pvImmo.taux) + ' + ' + p(K.ps.pvImmo) + ' de prélèvements sociaux, avec des abattements selon la durée de détention (exonération d\u2019impôt après 22 ans, de prélèvements sociaux après 30 ans). Le notaire la paie lors de la vente.', 'plus-value immobiliere vente secondaire notaire', 'prixV'],
+      ['immo', 'Prélèvements sociaux sur les loyers ?', p(K.ps.foncier) + ' sur les loyers nets en location vide, ' + p(K.ps.patrimoine) + ' en meublé. Ils s\u2019ajoutent à l\u2019impôt sur le revenu et l\u2019appli les calcule.', 'prelevements sociaux csg loyers 17,2', 'loyF'],
+      ['etr', 'Loyers à l\u2019étranger : dois-je les déclarer ?', 'Oui, toujours. Selon le pays, ils sont soit exonérés en France mais comptés pour fixer votre taux (taux effectif), soit imposés en France avec un crédit d\u2019impôt. L\u2019appli applique la règle du pays que vous indiquez.', 'loyers etranger portugal espagne declarer', 'pays'],
+      ['etr', 'C\u2019est quoi le taux effectif ?', 'Le revenu étranger n\u2019est pas imposé en France, mais il sert à calculer votre taux. Exemple : vos revenus français sont imposés au taux qui correspondrait à vos revenus français + étrangers.', 'taux effectif exonere etranger 8ti 4ea', 'mth'],
+      ['etr', 'Cases 4EA, 4EB, 8TI : laquelle ?', 'Loyers étrangers exonérés : 4EB si vous choisissez le forfait micro (loyers bruts), 4EA au réel (revenu net). 8TI sert aux autres revenus étrangers exonérés, pas aux loyers ni aux salaires.', '4ea 4eb 8ti case etranger', 'reg'],
+      ['etr', 'L\u2019impôt payé à l\u2019étranger se déduit-il ?', 'Pas directement des loyers. Il est pris en compte par la convention : soit le revenu est exonéré en France, soit vous avez un crédit d\u2019impôt. Indiquez les loyers sans retirer l\u2019impôt étranger.', 'impot etranger deduire credit convention', 'ime'],
+      ['etr', 'C\u2019est quoi une convention fiscale ?', 'Un accord entre la France et un pays pour éviter d\u2019être imposé deux fois. Il dit quel pays impose chaque revenu. L\u2019appli connaît la règle des principaux pays.', 'convention fiscale double imposition accord', 'mth'],
+      ['etr', 'Comment convertir en euros ?', 'Utilisez le taux de change officiel au jour de chaque encaissement, ou le taux moyen de l\u2019année (publié par la Banque de France) si les loyers arrivent chaque mois.', 'change conversion euros devise taux', 'loy'],
+      ['etr', 'Dois-je déclarer mon compte bancaire à l\u2019étranger ?', 'Oui, chaque compte ouvert, détenu ou utilisé à l\u2019étranger se déclare sur le formulaire 3916. L\u2019oubli coûte une amende de 1 500 € par compte.', 'compte bancaire etranger 3916 declarer', 'pays'],
+      ['etr', 'Salaire ou retraite venant de l\u2019étranger', 'Selon la convention, il est soit exonéré avec taux effectif (cases 1AC, 1AH), soit imposé en France avec un crédit d\u2019impôt (1AF, 1AL). Les retraites publiques étrangères restent souvent imposées dans le pays qui les verse.', 'salaire etranger frontalier pension etrangere', 'pays2'],
+      ['cap', 'Flat tax ou barème : que choisir ?', 'Flat tax : ' + p(K.placements.pfu) + ' d\u2019impôt fixe. Barème : vos placements s\u2019ajoutent à vos revenus, avec un abattement de 40 % sur les dividendes. Le barème est souvent plus intéressant si votre tranche est à 0 % ou 11 %. Le choix vaut pour tous vos placements de l\u2019année (case 2OP).', 'flat tax pfu bareme 2op option', 'opt'],
+      ['cap', 'Livret A, LDDS, LEP : faut-il les déclarer ?', 'Non, les intérêts de ces livrets sont exonérés. Ne les indiquez nulle part.', 'livret a ldds lep exonere interets', 'int'],
+      ['cap', 'Où trouver mes dividendes et intérêts ?', 'Sur l\u2019IFU (imprimé fiscal unique) envoyé par votre banque en début d\u2019année. Ils sont souvent préremplis.', 'ifu dividendes interets banque releve', 'div'],
+      ['cap', 'Assurance-vie : que déclarer ?', 'Seulement la part de gains contenue dans vos retraits. Si vous n\u2019avez rien retiré, rien à déclarer. Après 8 ans, abattement de ' + e(K.placements.avAbatSeul) + ' (' + e(K.placements.avAbatCouple) + ' pour un couple).', 'assurance vie rachat retrait gains', 'av'],
+      ['cap', 'Actions ou cryptos vendues : comment déclarer ?', 'Le gain net de l\u2019année (prix de vente − prix d\u2019achat, pertes déduites) se déclare via le formulaire 2074 (actions) ou 2086 (cryptos), puis case 3VG.', 'actions cryptos bitcoin plus-value 2074 2086 3vg', 'pv'],
+      ['cap', 'PEA : suis-je imposé ?', 'Pas tant que l\u2019argent reste dans le PEA. Après 5 ans, les retraits sont exonérés d\u2019impôt (seuls les prélèvements sociaux s\u2019appliquent, retenus par la banque).', 'pea plan epargne actions', 'pv'],
+      ['cap', 'C\u2019est quoi l\u2019acompte de 12,8 % prélevé par la banque ?', 'Un acompte d\u2019impôt sur vos dividendes et intérêts, déjà payé. Il se retrouve sur l\u2019IFU et vient en déduction de l\u2019impôt final.', 'acompte 12,8 prelevement forfaitaire non liberatoire 2ck', 'ack'],
+      ['red', 'Dons : quelle réduction ?', '75 % pour les organismes d\u2019aide aux personnes en difficulté (limite ' + e(K.dons.plafond75avant14oct) + ' pour les dons jusqu\u2019au 13 octobre 2025, ' + e(K.dons.plafond75) + ' au total), 66 % pour les autres associations, dans la limite de 20 % de votre revenu.', 'dons association resto coeur 75 66 7ud 7uf', 'd75'],
+      ['red', 'Emploi à domicile : combien je récupère ?', 'Un crédit d\u2019impôt de 50 % des dépenses (ménage, jardinage, garde à domicile, soutien scolaire…), dans la limite de ' + e(K.credits.emploiBase) + ' de dépenses + ' + e(K.credits.emploiParEnfant) + ' par enfant (maximum ' + e(K.credits.emploiMax) + '). Même sans impôt, il est remboursé.', 'emploi domicile menage cesu aide 7db credit', 'emp'],
+      ['red', 'Garde d\u2019enfants de moins de 6 ans', 'Crédit d\u2019impôt de 50 % des frais (crèche, assistante maternelle, garderie), dans la limite de ' + e(K.credits.gardeParEnfant) + ' par enfant, après déduction des aides (CMG).', 'creche nounou assistante maternelle garde 7ga', 'gar'],
+      ['red', 'Frais de scolarité', 'Réduction de ' + e(K.scolarite.college) + ' par enfant au collège, ' + e(K.scolarite.lycee) + ' au lycée, ' + e(K.scolarite.superieur) + ' dans le supérieur. Moitié pour un enfant en garde alternée.', 'scolarite college lycee etudes superieur 7ea', 'col'],
+      ['red', 'PER : combien puis-je déduire ?', 'Vos versements volontaires se déduisent de votre revenu, dans la limite du « plafond épargne retraite » indiqué à la fin de votre dernier avis d\u2019impôt.', 'per epargne retraite plafond deduction 6nt', 'perV'],
+      ['red', 'Pension alimentaire versée', 'Pour un enfant majeur non rattaché : déductible jusqu\u2019à ' + e(K.charges.pensionEnfantMajeur) + ' par enfant. Pour un ex-conjoint (fixée par le juge) ou un parent dans le besoin : déductible en totalité.', 'pension alimentaire enfant majeur ex conjoint parent 6el 6gu', 'penEnf'],
+      ['red', 'Ehpad : y a-t-il une réduction ?', 'Oui, 25 % des frais d\u2019hébergement et de dépendance, dans la limite de ' + e(K.ehpad.plafond) + ' par personne, après les aides.', 'ehpad maison retraite dependance 7cd', 'ehp'],
+      ['red', 'Cotisations syndicales', 'Crédit d\u2019impôt de 66 %, dans la limite de 1 % de vos salaires.', 'syndicat cotisation 7ac', 'syn'],
+      ['red', 'Réduction ou crédit d\u2019impôt : quelle différence ?', 'Une réduction baisse l\u2019impôt mais jamais en dessous de 0. Un crédit est remboursé même si vous n\u2019avez pas d\u2019impôt à payer.', 'reduction credit difference rembourse', 'd75'],
+      ['red', 'C\u2019est quoi l\u2019avance de janvier ?', 'Mi-janvier, l\u2019État verse 60 % de vos crédits et réductions récurrents (emploi à domicile, garde, dons, Ehpad) de l\u2019année précédente. Elle est déduite du solde final.', 'avance janvier 60 credit acompte', 'avc'],
+      ['pay', 'C\u2019est quoi le prélèvement à la source ?', 'L\u2019impôt est prélevé chaque mois sur votre salaire ou votre retraite. La déclaration au printemps sert à calculer l\u2019impôt exact et à régulariser : vous payez le reste ou êtes remboursé.', 'prelevement source pas mensuel taux', 'pas'],
+      ['pay', 'Où trouver le montant déjà prélevé ?', 'Il est prérempli sur la déclaration (cases 8HV/8IV) et visible dans votre espace impots.gouv.fr, rubrique « Gérer mon prélèvement à la source ».', 'deja preleve paye 8hv montant', 'pas'],
+      ['pay', 'Quand vais-je payer le reste ou être remboursé ?', 'Remboursement fin juillet ou début août. Reste à payer : en une fois en septembre si moins de 300 €, sinon en 4 fois de septembre à décembre.', 'remboursement solde payer quand septembre juillet', 'pas'],
+      ['pay', 'Pourquoi l\u2019appli et l\u2019avis peuvent-ils différer ?', 'L\u2019appli est une estimation : arrondis, cas particuliers non prévus, montants préremplis différents. Le simulateur officiel d\u2019impots.gouv.fr et votre avis font foi.', 'difference ecart estimation avis', ''],
+      ['pay', 'Mon impôt est inférieur à 61 € : dois-je payer ?', 'Non, l\u2019impôt n\u2019est pas réclamé s\u2019il est inférieur à ' + e(K.seuilRecouvrement) + ' (avant crédits d\u2019impôt).', 'seuil 61 euros petit impot', ''],
+      ['pay', 'C\u2019est quoi la décote ?', 'Une réduction automatique pour les impôts modestes : elle baisse l\u2019impôt brut s\u2019il est inférieur à environ ' + e(K.decote.seul / K.decote.taux) + ' (personne seule) ou ' + e(K.decote.couple / K.decote.taux) + ' (couple).', 'decote reduction petit impot', ''],
+      ['pay', 'C\u2019est quoi la tranche marginale ?', 'Le taux appliqué au dernier euro de revenu (0, 11, 30, 41 ou 45 %). Il ne s\u2019applique pas à tout le revenu : c\u2019est pour cela que le taux moyen est bien plus bas.', 'tranche marginale tmi taux moyen bareme', ''],
+      ['pay', 'Quelle date limite pour déclarer ?', 'En ligne, fin mai ou début juin selon votre département ; les dates exactes sont publiées chaque printemps sur impots.gouv.fr.', 'date limite declarer delai', ''],
+      ['app', 'Mes réponses sont-elles envoyées quelque part ?', 'Non. Tout reste dans le navigateur de votre appareil. Personne, ni le créateur de l\u2019appli, ne voit vos montants.', 'confidentialite donnees envoyees vie privee securite', ''],
+      ['app', 'À quoi sert le code personnel ?', 'Il chiffre vos réponses sur l\u2019appareil : sans le code, elles sont illisibles, même si l\u2019appareil est perdu ou partagé. S\u2019il est oublié, personne ne peut le retrouver.', 'code personnel mot de passe chiffrer proteger', ''],
+      ['app', 'Comment garder mes réponses longtemps ?', 'Ajoutez l\u2019appli à l\u2019écran d\u2019accueil (sinon Safari peut effacer les données après 7 jours sans visite), et exportez vos scénarios dans un fichier.', 'sauvegarde perdu efface exporter garder', ''],
+      ['app', 'Comment comparer plusieurs situations ?', 'Dans la synthèse, touchez « Scénario · Comparer ». Dupliquez votre situation, modifiez un détail, puis cochez 2 ou 3 scénarios et touchez « Comparer ».', 'scenario comparer simulation plusieurs situations', ''],
+      ['app', 'Comment repartir de zéro ?', 'Onglet Résultat, « Effacer toutes mes réponses », ou « Nouvelle saisie » sur la page d\u2019accueil.', 'effacer recommencer zero reset', ''],
+      ['app', 'Les règles sont-elles à jour ?', 'Les montants et barèmes sont vérifiés chaque année sur les sources officielles. La date de vérification est indiquée en bas de la synthèse.', 'a jour regles annee loi finances', '']
+    ];
+  }
+  removeCode() { this.key = null; clearTimeout(this.lockT); this.setState({ prot: false }); }
   raw(k, d) { const x = this.state.v[k]; return x === undefined ? d : x; }
   n(k) { const x = this.state.v[k]; if (x === undefined || x === '') return 0; const y = parseFloat(String(x).replace(/[\s\u00a0\u202f€]/g, '').replace(',', '.')); return isNaN(y) ? 0 : y; }
   yes(k) { return this.raw(k) === 'oui'; }
@@ -231,6 +554,8 @@ class Component extends DCLogic {
       grp('E', 'Épargne et investissements', [['Actions, épargne, cryptos, assurance-vie', 'cap']]),
       grp('X', 'Revenus venant de l\u2019étranger', [['Loyers à l\u2019étranger', 'etr'], ['Salaires ou retraites de l\u2019étranger', 'etr2']])] });
     const f1 = [this.ch('sit', 'Situation familiale', [['Célibataire, divorcé(e)', 'seul'], ['Veuf, veuve', 'veuf'], ['Marié(e) ou pacsé(e)', 'couple']], 'seul'), this.num('enf', 'Enfants à votre charge exclusive ou principale (y compris majeurs rattachés)'), this.num('alt', 'Enfants en garde alternée')];
+    f1.push(this.ch('ne1', c ? 'Déclarant 1 : né(e) avant le 1er janvier 1961 ?' : 'Êtes-vous né(e) avant le 1er janvier 1961 ?', yn, 'non'));
+    if (c) f1.push(this.ch('ne2', 'Déclarant 2 : né(e) avant le 1er janvier 1961 ?', yn, 'non'));
     if (this.sit() === 'seul' && this.n('enf') + this.n('alt') > 0) f1.push(this.ch('iso', 'Vivez-vous seul(e) avec vos enfants (case T) ?', yn));
     if (['fon', 'lmnp', 'etr', 'cap', 'pvi'].some((k) => this.has(k))) f1.push(this.ch('ss', 'Où êtes-vous affilié(e) à l\u2019assurance maladie ?', [['En France', 'fr'], ['Dans un autre pays de l\u2019UE, de l\u2019EEE ou en Suisse', 'eee'], ['Dans un pays hors d\u2019Europe', 'hors']], 'fr'));
     s.push({ sec: 'rev', title: 'Revenus · foyer', q: 'Votre situation familiale', fields: f1 });
@@ -259,8 +584,8 @@ class Component extends DCLogic {
     if (this.has('pvi')) { const f = [this.ch('rp', 'S\u2019agissait-il de votre résidence principale ?', yn, 'non')]; if (this.raw('rp', 'non') !== 'oui') f.push(this.num('prixV', 'Prix de vente, net des frais de vente (€)'), this.num('prixA', 'Prix d\u2019achat (€)'), this.num('ansD', 'Années complètes de détention'), this.num('trav', 'Travaux justifiés (vide = forfait 15 % après 5 ans)')); s.push({ sec: 'immo', title: 'Immobilier · vente', q: 'La vente d\u2019un bien immobilier en 2025', help: 'Cet impôt est payé chez le notaire au moment de la vente : il est affiché à part, sans changer votre solde.', fields: f }); }
     if (this.has('cap')) s.push({ sec: 'cap', title: 'Épargne et investissements', q: 'Dividendes, intérêts, ventes d\u2019actions ou de cryptos, retraits d\u2019assurance-vie en 2025', fields: [this.num('div', 'Dividendes (€)'), this.num('int', 'Intérêts : comptes à terme, obligations… hors livrets exonérés (€)'), this.num('pv', 'Plus-values de titres ou de cryptos, nettes des pertes (€)'), this.num('av', 'Gains d\u2019assurance-vie de plus de 8 ans retirés (€)'), this.ch('opt', 'Mode d\u2019imposition', [['Taux fixe de 12,8 % (flat tax)', 'pfu'], ['Ajouter à mes autres revenus (barème)', 'bar']], 'pfu'), this.num('ack', 'Acompte de 12,8 % déjà prélevé par la banque (case 2CK)')] });
     s.push({ sec: 'res', title: 'Charges déductibles', q: 'Pension alimentaire, épargne retraite (PER) ?', gate: 'cd', fields: [this.num('penEnfN', 'Enfants majeurs non rattachés aidés'), this.num('penEnf', 'Pensions versées à ces enfants (€)'), this.num('penAut', 'Autres pensions alimentaires : ex-conjoint, parents (€)'), this.num('perV', 'Versements sur un PER (€)'), this.num('perP', 'Plafond PER disponible, indiqué sur votre avis (€)')] });
-    s.push({ sec: 'res', title: 'Réductions et crédits', q: 'Dons, emploi à domicile, garde d\u2019enfants ?', gate: 'rd', fields: [this.num('d75', 'Dons aux organismes d\u2019aide aux personnes'), this.num('d66', 'Autres dons'), this.num('emp', 'Emploi à domicile (dépenses)'), this.num('gar', 'Garde d\u2019enfants de moins de 6 ans (dépenses)'), this.num('n6', 'Nombre d\u2019enfants de moins de 6 ans gardés'), this.num('syn', 'Cotisations syndicales')] });
-    s.push({ sec: 'res', title: 'Réductions et crédits', q: 'Scolarité, Ehpad, autres avantages ?', gate: 'rd2', fields: [this.num('col', 'Enfants au collège'), this.num('lyc', 'Enfants au lycée'), this.num('sup', 'Enfants dans l\u2019enseignement supérieur'), this.num('ehp', 'Frais d\u2019Ehpad : hébergement et dépendance (€)'), this.num('ehpN', 'Nombre de personnes hébergées'), this.num('autRed', 'Autres réductions d\u2019impôt, déjà calculées : Pinel, Denormandie… (€)'), this.num('autCred', 'Autres crédits d\u2019impôt (€)')] });
+    s.push({ sec: 'res', title: 'Réductions et crédits', q: 'Dons, emploi à domicile, garde d\u2019enfants ?', gate: 'rd', fields: [this.num('d75', 'Dons aux organismes d\u2019aide aux personnes, versés jusqu\u2019au 13 octobre'), this.num('d75q', 'Dons aux mêmes organismes, versés à partir du 14 octobre'), this.num('d66', 'Autres dons'), this.num('emp', 'Emploi à domicile (dépenses)'), this.num('gar', 'Garde d\u2019enfants de moins de 6 ans (dépenses)'), this.num('n6', 'Nombre d\u2019enfants de moins de 6 ans gardés'), this.num('syn', 'Cotisations syndicales')] });
+    s.push({ sec: 'res', title: 'Réductions et crédits', q: 'Scolarité, Ehpad, autres avantages ?', gate: 'rd2', fields: [this.num('col', 'Enfants au collège'), this.num('lyc', 'Enfants au lycée'), this.num('sup', 'Enfants dans l\u2019enseignement supérieur'), ...(this.n('alt') > 0 ? [this.num('colA', 'Enfants en garde alternée au collège'), this.num('lycA', 'Enfants en garde alternée au lycée'), this.num('supA', 'Enfants en garde alternée dans le supérieur')] : []), this.num('ehp', 'Frais d\u2019Ehpad : hébergement et dépendance (€)'), this.num('ehpN', 'Nombre de personnes hébergées'), this.num('autRed', 'Autres réductions d\u2019impôt, déjà calculées : Pinel, Denormandie… (€)'), this.num('autCred', 'Autres crédits d\u2019impôt (€)')] });
     s.push({ sec: 'res', title: 'Déjà payé', q: 'Combien avez-vous déjà payé ?', fields: [this.num('pas', 'Prélèvement à la source de l\u2019année (€)'), this.num('avc', 'Avance reçue en janvier (€)')] });
     return s;
   }
@@ -282,7 +607,8 @@ class Component extends DCLogic {
     placements: { pfu: 0.128, abatDividendesBareme: 0.4, avTaux: 0.075, avAbatSeul: 4600, avAbatCouple: 9200 },
     ps: { foncier: 0.172, patrimoine: 0.186, pvImmo: 0.172, solidarite: 0.075 },
     charges: { pensionEnfantMajeur: 6855 },
-    dons: { taux75: 0.75, plafond75: 2000, taux66: 0.66, limiteRevenu: 0.2 },
+    agees: { seuil1: 17670, abat1: 2822, seuil2: 28430, abat2: 1411 },
+    dons: { taux75: 0.75, plafond75avant14oct: 1000, plafond75: 2000, taux66: 0.66, limiteRevenu: 0.2 },
     credits: { emploiTaux: 0.5, emploiBase: 12000, emploiParEnfant: 1500, emploiMax: 15000, gardeTaux: 0.5, gardeParEnfant: 3500, syndicatTaux: 0.66, syndicatLimite: 0.01 },
     scolarite: { college: 61, lycee: 153, superieur: 183 }, ehpad: { taux: 0.25, plafond: 10000 },
     hautsRevenus: { seuil1: 250000, seuil2: 500000, taux1: 0.03, taux2: 0.04, cdhrTaux: 0.2, cdhrParPersonne: 1500, cdhrCouple: 12500, cdhrFinDecote: 330000 },
@@ -358,6 +684,7 @@ class Component extends DCLogic {
     if (this.yes('cd')) o.chd = Math.min(this.n('penEnf'), K.charges.pensionEnfantMajeur * Math.max(0, Math.round(this.n('penEnfN')))) + this.n('penAut') + Math.min(this.n('perV'), this.n('perP'));
     if (this.yes('cd') && this.n('perV') > this.n('perP')) A('Versements PER au-delà du plafond indiqué : l\u2019excédent n\u2019est pas déduit.');
     R = Math.max(0, R - o.chd);
+    { const sp2 = this.yes('sp'), nA = ((this.yes('ne1') || (sp2 && this.yes('inv1'))) ? 1 : 0) + (c && (this.yes('ne2') || (sp2 && this.yes('inv2'))) ? 1 : 0); const G = K.agees; o.abPA = nA * (R <= G.seuil1 ? G.abat1 : R <= G.seuil2 ? G.abat2 : 0); R = Math.max(0, R - o.abPA); }
     // Loyers étrangers (taux effectif)
     o.loy = this.has('etr') ? this.n('loy') : 0; o.reel = this.raw('reg', 'micro') === 'reel'; o.chl = o.reel ? this.n('chl') : 0;
     const lnet = o.loy ? (o.reel ? Math.max(0, o.loy - o.chl) : o.loy * (1 - K.foncier.microAbat)) : 0;
@@ -384,9 +711,9 @@ class Component extends DCLogic {
     const apDec = brut - dec;
     // Réductions et crédits
     let red = 0, cred = 0, redL = [], credL = [];
-    if (this.yes('rd')) { const d75 = this.n('d75'); const D = K.dons; redL.push(Math.round(D.taux75 * Math.min(d75, D.plafond75)) + Math.round(D.taux66 * Math.min(this.n('d66') + Math.max(0, d75 - D.plafond75), D.limiteRevenu * R)));
+    if (this.yes('rd')) { const D = K.dons, dA = this.n('d75'), dB = this.n('d75q'), b75 = Math.min(dA, D.plafond75avant14oct) + Math.min(dB, D.plafond75 - Math.min(dA, D.plafond75avant14oct)), d75 = dA + dB; redL.push(Math.round(D.taux75 * b75) + Math.round(D.taux66 * Math.min(this.n('d66') + d75 - b75, D.limiteRevenu * R)));
       const C = K.credits; credL.push(Math.round(C.emploiTaux * Math.min(this.n('emp'), Math.min(C.emploiMax, C.emploiBase + C.emploiParEnfant * kids))), Math.round(C.gardeTaux * Math.min(this.n('gar'), C.gardeParEnfant * this.n('n6'))), Math.round(C.syndicatTaux * Math.min(this.n('syn'), C.syndicatLimite * salTot))); }
-    if (this.yes('rd2')) { redL.push(K.scolarite.college * this.n('col') + K.scolarite.lycee * this.n('lyc') + K.scolarite.superieur * this.n('sup'), Math.round(K.ehpad.taux * Math.min(this.n('ehp'), K.ehpad.plafond * Math.max(1, Math.round(this.n('ehpN'))))), this.n('autRed')); credL.push(this.n('autCred')); }
+    if (this.yes('rd2')) { redL.push(K.scolarite.college * this.n('col') + K.scolarite.lycee * this.n('lyc') + K.scolarite.superieur * this.n('sup') + Math.round((K.scolarite.college * this.n('colA') + K.scolarite.lycee * this.n('lycA') + K.scolarite.superieur * this.n('supA')) / 2), Math.round(K.ehpad.taux * Math.min(this.n('ehp'), K.ehpad.plafond * Math.max(1, Math.round(this.n('ehpN'))))), this.n('autRed')); credL.push(this.n('autCred')); }
     red = Math.min(apDec, redL.reduce((s, x) => s + x, 0)); cred = credL.reduce((s, x) => s + x, 0);
     let ap = apDec - red;
     o.credCie = cieInc && R > 0 ? Math.min(cieTax, Math.round(ap * cieInc / R)) : 0; ap -= o.credCie;
@@ -455,7 +782,7 @@ class Component extends DCLogic {
       return { name: 'Épargne', cardLabel: 'Impôt sur votre épargne', cardValue: this.eur(r.pfu + r.avTax + (r.bar ? 0 : 0)), cardSub: r.bar ? 'Option barème : dividendes (après 40 %), intérêts et plus-values sont ajoutés à vos revenus.' : 'Flat tax : 12,8 % d\u2019impôt, hors prélèvements sociaux.', lines: [L('Dividendes', this.eur(r.div)), L('Intérêts', this.eur(r.int)), L('Plus-values', this.eur(r.pv)), L('Mode d\u2019imposition', r.bar ? 'Barème progressif' : 'Flat tax 12,8 %'), L('Impôt flat tax', this.eur(r.pfu)), L('Assurance-vie (7,5 % après abattement)', this.eur(r.avTax)), L('Prélèvements sociaux sur plus-values (' + (r.eee ? '7,5 %' : '18,6 %') + ')', this.eur((r.eee ? 0.075 : 0.186) * r.pv)), L('Acompte déjà prélevé (2CK)', '− ' + this.eur(this.n('ack')))] };
     }
     if (id === 'cases') return this.cases(r);
-    return { name: 'Résultat', cardLabel: r.solde >= 0 ? 'Reste à payer' : 'À vous rembourser', cardValue: this.eur(Math.abs(r.solde)), cardSub: 'Impôt et prélèvements dus ' + this.eur(r.ir + r.ps) + ' · déjà payé ' + this.eur(r.paye), lines: [L('Impôt au barème (après taux effectif)', this.eur(r.brut)), L('Décote', '− ' + this.eur(r.dec)), L('Réductions d\u2019impôt', '− ' + this.eur(r.red)), L('Impôts forfaitaires (épargne, auto-entreprise)', this.eur(r.pfu + r.avTax + r.vlTax)), L('Crédit d\u2019impôt étranger', '− ' + this.eur(r.credCie)), L('Contributions hauts revenus (exceptionnelle + différentielle)', this.eur(r.cehr + r.cdhr)), L('Crédits d\u2019impôt', '− ' + this.eur(r.cred)), L('Impôt sur le revenu net', this.eur(r.ir)), L('Prélèvements sociaux à payer', this.eur(r.ps)), L('Déjà payé (prélèvement, acomptes − avance)', '− ' + this.eur(r.paye)), L('Taux moyen', r.total > 0 ? this.pct(r.ir / r.total) : '0 %'), L('Tranche marginale', r.tmi + ' %')] };
+    return { name: 'Résultat', cardLabel: r.solde >= 0 ? 'Reste à payer' : 'À vous rembourser', cardValue: this.eur(Math.abs(r.solde)), cardSub: 'Impôt et prélèvements dus ' + this.eur(r.ir + r.ps) + ' · déjà payé ' + this.eur(r.paye), lines: [...(r.abPA ? [L('Abattement personnes âgées ou invalides', '− ' + this.eur(r.abPA))] : []), L('Impôt au barème (après taux effectif)', this.eur(r.brut)), L('Décote', '− ' + this.eur(r.dec)), L('Réductions d\u2019impôt', '− ' + this.eur(r.red)), L('Impôts forfaitaires (épargne, auto-entreprise)', this.eur(r.pfu + r.avTax + r.vlTax)), L('Crédit d\u2019impôt étranger', '− ' + this.eur(r.credCie)), L('Contributions hauts revenus (exceptionnelle + différentielle)', this.eur(r.cehr + r.cdhr)), L('Crédits d\u2019impôt', '− ' + this.eur(r.cred)), L('Impôt sur le revenu net', this.eur(r.ir)), L('Prélèvements sociaux à payer', this.eur(r.ps)), L('Déjà payé (prélèvement, acomptes − avance)', '− ' + this.eur(r.paye)), L('Taux moyen', r.total > 0 ? this.pct(r.ir / r.total) : '0 %'), L('Tranche marginale', r.tmi + ' %')] };
   }
 
   ex(id) {
@@ -510,7 +837,9 @@ class Component extends DCLogic {
       penAut: 'Pension fixée par un juge pour un ex-conjoint, ou aide versée à un parent qui n\u2019a pas assez de ressources.',
       perV: 'Versements volontaires sur un plan d\u2019épargne retraite (PER) individuel.',
       perP: 'Le « plafond épargne retraite » figure à la fin de votre dernier avis d\u2019impôt.',
-      d75: 'Dons à des organismes qui aident les personnes en difficulté (Restos du Cœur, Secours populaire…) : réduction de 75 % jusqu\u2019à 2 000 €.',
+      d75: 'Dons à des organismes qui aident les personnes en difficulté (Restos du Cœur, Secours populaire…). Réduction de 75 % dans la limite de 1 000 € pour les dons faits jusqu\u2019au 13 octobre 2025, et de 2 000 € au total en comptant ceux faits ensuite. Au-delà : 66 %.',
+      colA: 'N\u2019indiquez ici que les enfants en résidence alternée, pas dans les lignes précédentes. Chaque parent a droit à la moitié de la réduction : 30,50 € au collège, 76,50 € au lycée, 91,50 € dans le supérieur.',
+      ne1: 'Les personnes de plus de 65 ans aux revenus modestes ont droit à un abattement automatique (2 822 € si le revenu net du foyer ne dépasse pas 17 670 €, 1 411 € jusqu\u2019à 28 430 €). Rien à déclarer : l\u2019administration connaît votre date de naissance.',
       emp: 'Ménage, jardinage, soutien scolaire, garde à domicile… Indiquez le coût total après les aides (Cesu, Pajemploi…).',
       gar: 'Crèche, assistante maternelle, garderie, pour un enfant de moins de 6 ans au 1er janvier 2025, après les aides.',
       ehp: 'Frais d\u2019hébergement et de dépendance en Ehpad, après les aides (APA, aides au logement).',
@@ -562,6 +891,7 @@ class Component extends DCLogic {
       case 'perV': return amt('6NS (6NT pour le déclarant 2)');
       case 'perP': return 'Plafond indiqué sur votre dernier avis d\u2019impôt : rien à déclarer';
       case 'd75': return amt('7UD');
+      case 'd75q': return amt('7UQ');
       case 'd66': return amt('7UF');
       case 'emp': return amt('7DB');
       case 'gar': return amt('7GA (7GB, 7GC pour les enfants suivants)');
@@ -569,6 +899,9 @@ class Component extends DCLogic {
       case 'col': return 'Nombre d\u2019enfants à indiquer case 7EA' + (v ? ' : ' + Math.round(v) : '');
       case 'lyc': return 'Nombre d\u2019enfants à indiquer case 7EC' + (v ? ' : ' + Math.round(v) : '');
       case 'sup': return 'Nombre d\u2019enfants à indiquer case 7EF' + (v ? ' : ' + Math.round(v) : '');
+      case 'colA': return 'Nombre à indiquer case 7EB' + (v ? ' : ' + Math.round(v) : '') + ' (réduction divisée par deux)';
+      case 'lycA': return 'Nombre à indiquer case 7ED' + (v ? ' : ' + Math.round(v) : '') + ' (réduction divisée par deux)';
+      case 'supA': return 'Nombre à indiquer case 7EG' + (v ? ' : ' + Math.round(v) : '') + ' (réduction divisée par deux)';
       case 'ehp': return amt('7CD (7CE pour une 2e personne)');
       case 'autRed': return 'Case propre à chaque dispositif, sur la 2042 RICI';
       case 'pas': case 'avc': return 'Prérempli par l\u2019administration : rien à saisir';
@@ -607,8 +940,8 @@ class Component extends DCLogic {
     if (this.has('cap')) { out.push(H('Épargne et investissements · 2042')); if (r.div) out.push(L('Case 2DC · dividendes', e(r.div))); if (r.int) out.push(L('Case 2TR · intérêts', e(r.int))); if (r.pv) out.push(L('Case 3VG · plus-values (via 2074)', e(r.pv))); if (r.av) out.push(L('Case 2CH · gains d\u2019assurance-vie de plus de 8 ans ' + V, e(r.av))); if (this.n('ack')) out.push(L('Case 2CK · acompte déjà prélevé', e(this.n('ack')))); if (r.bar) out.push(L('Case 2OP · option pour le barème', 'cocher')); }
     if (this.yes('cd')) { out.push(H('Charges déductibles · 2042')); if (this.n('penEnf')) out.push(L('Cases 6GI / 6GJ · pensions aux enfants majeurs', e(this.n('penEnf')))); if (this.n('penAut')) out.push(L('Case 6GP · autres pensions alimentaires', e(this.n('penAut')))); if (this.n('perV')) out.push(L('Cases 6NS / 6NT · versements PER', e(this.n('perV')))); }
     if (this.yes('rd') || this.yes('rd2')) { out.push(H('Réductions et crédits · 2042 RICI'));
-      [['d75', 'Case 7UD · dons aide aux personnes'], ['d66', 'Case 7UF · autres dons'], ['emp', 'Case 7DB · emploi à domicile'], ['gar', 'Cases 7GA à 7GC · garde d\u2019enfants (1 par enfant)'], ['syn', 'Case 7AC (7AE) · cotisations syndicales'], ['ehp', 'Case 7CD · frais d\u2019Ehpad']].forEach((x) => { if (this.n(x[0])) out.push(L(x[1], e(this.n(x[0])))); });
-      [['col', 'Case 7EA · enfants au collège'], ['lyc', 'Case 7EC · enfants au lycée'], ['sup', 'Case 7EF · enfants dans le supérieur']].forEach((x) => { if (this.n(x[0])) out.push(L(x[1], String(Math.round(this.n(x[0]))))); }); }
+      [['d75', 'Case 7UD · dons aide aux personnes (jusqu\u2019au 13/10)'], ['d75q', 'Case 7UQ · dons aide aux personnes (à partir du 14/10)'], ['d66', 'Case 7UF · autres dons'], ['emp', 'Case 7DB · emploi à domicile'], ['gar', 'Cases 7GA à 7GC · garde d\u2019enfants (1 par enfant)'], ['syn', 'Case 7AC (7AE) · cotisations syndicales'], ['ehp', 'Case 7CD · frais d\u2019Ehpad']].forEach((x) => { if (this.n(x[0])) out.push(L(x[1], e(this.n(x[0])))); });
+      [['col', 'Case 7EA · enfants au collège'], ['lyc', 'Case 7EC · enfants au lycée'], ['sup', 'Case 7EF · enfants dans le supérieur'], ['colA', 'Case 7EB · collège, garde alternée'], ['lycA', 'Case 7ED · lycée, garde alternée'], ['supA', 'Case 7EG · supérieur, garde alternée']].forEach((x) => { if (this.n(x[0])) out.push(L(x[1], String(Math.round(this.n(x[0]))))); }); }
     out.push(H('Déjà payé')); out.push(L('Prélèvement à la source et avance', 'préremplis'));
     return { name: 'Cases à remplir', cardLabel: 'Votre déclaration 2026', cardValue: out.filter((x) => x.isLine).length + ' lignes', cardSub: 'Les cases correspondent à vos réponses. Celles marquées « à vérifier » sont à confirmer dans la notice.', lines: out };
   }
@@ -619,6 +952,63 @@ class Component extends DCLogic {
     const sel = 'border-radius:12px;padding:12px 15px;font-size:14px;font-weight:600;background:#EEF2FF;border:2px solid #1D4ED8;color:#1E3A8A;text-align:left';
     const uns = 'border-radius:12px;padding:13px 16px;font-size:14px;background:#FFFFFF;border:1px solid #CBD5E1;color:#0F172A;text-align:left';
     const KP = this.params(), vals = { rulesLabel: 'Règles : ' + KP.annee + ', vérifiées le ' + KP.verifie.split('-').reverse().join('/'), inWizard: step < N, inOverview: step >= N, estimate: this.eur(r.solde), prev: () => go(step - 1), toOverview: () => go(N), canBackToOverview: this.state.edited };
+    { const st = this.state, all = this.faq(), norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ');
+      const stop = ' le la les un une des de du d l a au aux et ou en est c ce que qui quoi quel quelle je j mon ma mes on il elle pour par sur dans avec sans y ai suis comment combien faut dois pas ne se sa son '; const toks = norm(st.hq).split(/\s+/).filter((w) => w.length > 1 && stop.indexOf(' ' + w + ' ') < 0);
+      const curF = !st.home && !st.screen && step < N && s[step] ? (s[step].fields || []).map((f) => f.id || '') : [];
+      const goF = (f) => { const i = s.findIndex((x) => (x.fields || []).some((y) => (y.id || '').indexOf(f) === 0)); return i; };
+      const item = (x, i) => { const open = st.hOpen === i, gi = x[4] ? goF(x[4]) : -1; return { q: x[1], a: x[2], open: open, sign: open ? '−' : '+', toggle: () => this.setState({ hOpen: open ? -1 : i }), canGo: gi >= 0, go: () => this.setState({ help: false, home: false, screen: '', step: gi, edited: step >= N || st.edited }) }; };
+      let items = [], head = '', noRes = false;
+      if (toks.length) { const sc = all.map((x, i) => { const k = norm(x[3]), q = norm(x[1]), a = norm(x[2]); let v = 0; toks.forEach((w) => { const st5 = w.slice(0, 5); if (k.indexOf(w) >= 0) v += 3; else if (k.indexOf(st5) >= 0) v += 2; if (q.indexOf(st5) >= 0) v += 2; if (a.indexOf(st5) >= 0) v += 1; }); return [v, i]; }).filter((z) => z[0] > 0).sort((m, n) => n[0] - m[0]).slice(0, 8); items = sc.map((z) => item(all[z[1]], z[1])); head = items.length ? 'Réponses' : ''; noRes = !items.length; }
+      else if (st.hTheme) { items = all.map((x, i) => [x, i]).filter((z) => z[0][0] === st.hTheme).map((z) => item(z[0], z[1])); head = ''; }
+      else { const ctx = all.map((x, i) => [x, i]).filter((z) => z[0][4] && curF.some((f) => f.indexOf(z[0][4]) === 0)).slice(0, 5); items = ctx.map((z) => item(z[0], z[1])); head = items.length ? 'Pour cette étape' : ''; }
+      const TH = [['fam', 'Famille et parts'], ['sal', 'Salaires, retraites, chômage'], ['fr', 'Frais réels'], ['immo', 'Loyers et immobilier'], ['etr', 'Revenus de l\u2019étranger'], ['cap', 'Épargne et placements'], ['red', 'Réductions et crédits d\u2019impôt'], ['pay', 'Paiement et prélèvement à la source'], ['app', 'L\u2019appli et la confidentialité']];
+      Object.assign(vals, { helpOpen: !!st.help, showHelpBtn: !st.help, helpBtnBottom: !st.home && !st.screen && step >= N ? '96px' : (st.home ? '24px' : '110px'), openHelp: () => this.setState({ help: true, hq: '', hOpen: -1, hTheme: '' }), closeHelp: () => this.setState({ help: false }),
+        hq: st.hq, onHq: (ev) => this.setState({ hq: ev.target.value, hOpen: -1, hTheme: '' }), hItems: items, helpHead: st.hTheme && !toks.length ? (TH.find((t) => t[0] === st.hTheme) || ['', ''])[1] : head, hasHelpHead: !!(head || (st.hTheme && !toks.length)), noResult: noRes, showThemes: !toks.length,
+        themes: TH.map((t) => ({ label: (t[0] === st.hTheme ? '▾ ' : '▸ ') + t[1], pick: () => this.setState({ hTheme: t[0] === st.hTheme ? '' : t[0], hOpen: -1 }), style: 'width:100%;text-align:left;border-radius:12px;padding:13px 14px;font-size:14px;font-weight:600;' + (t[0] === st.hTheme ? 'background:#EEF2FF;border:2px solid #1D4ED8;color:#1E3A8A' : 'background:#FFFFFF;border:1px solid #E2E8F0;color:#0F172A') })) }); }
+    vals.inHome = !!this.state.home; vals.homeTag = KP.annee.replace('Impôt ', 'Impôt ').replace(' sur les revenus ', ' · revenus ');
+    if (this.state.home) {
+      const st = this.state, saved = Object.keys(st.v || {}).length > 0;
+      Object.assign(vals, { inWizard: false, inOverview: false, isLocked: !!st.locked, notLocked: !st.locked, isProt: !!st.prot, notProt: !st.prot, codeOpen: !!st.codeOpen, hasSaved: saved, startLabel: saved ? 'Reprendre ma saisie' : 'Commencer', hasMsg: !!st.msg, msg: st.msg, c1: st.c1, c2: st.c2, unlockCode: st.unlockCode,
+        onC1: (e) => this.setState({ c1: e.target.value, msg: '' }), onC2: (e) => this.setState({ c2: e.target.value, msg: '' }), onUnlockCode: (e) => this.setState({ unlockCode: e.target.value, msg: '' }),
+        toggleCode: () => this.setState({ codeOpen: !st.codeOpen, msg: '' }), enableCode: () => this.enableCode(), removeCode: () => this.removeCode(), unlock: () => this.unlock(), unlockLabel: 'Déverrouiller',
+        forgotLabel: st.forgotAsk ? 'Confirmer : tout effacer définitivement' : 'Code oublié ? Tout effacer et recommencer',
+        forgot: () => { if (!st.forgotAsk) return this.setState({ forgotAsk: true }); try { window.localStorage.removeItem(this.SK); } catch (e) {} this.key = null; this.setState({ locked: false, prot: false, forgotAsk: false, msg: '', v: {}, scen: [{ id: 1, name: 'Ma situation', v: {} }], cur: 1, sel: [], step: 0, tab: 'res', edited: false }); },
+        start: () => this.setState({ home: false }), newStart: () => this.setState({ home: false, v: {}, scen: [{ id: 1, name: 'Ma situation', v: {} }], cur: 1, sel: [], step: 0, tab: 'res', edited: false }) });
+      return vals;
+    }
+    vals.inScen = false; vals.curName = ((this.state.scen || []).find((x) => x.id === this.state.cur) || { name: 'Ma situation' }).name; vals.openScen = () => this.setState({ screen: 'scen', scMsg: '' });
+    if (this.state.screen === 'scen' || this.state.screen === 'cmp') {
+      const st = this.state, list = this.syncScen(), isCmp = st.screen === 'cmp', sel = (st.sel || []).filter((id) => list.some((x) => x.id === id));
+      Object.assign(vals, { inScen: true, inWizard: false, inOverview: false, isList: !isCmp, isCmp: isCmp, scTitle: isCmp ? 'Comparaison' : 'Mes scénarios', backOv: () => this.setState({ screen: isCmp ? 'scen' : '' }),
+        onName: (e) => this.setState({ scen: list.map((x) => (x.id === st.cur ? Object.assign({}, x, { name: e.target.value }) : x)) }),
+        dup: () => { const id = this.newId(); this.setState({ scen: list.concat([{ id: id, name: 'Copie de ' + vals.curName, v: JSON.parse(JSON.stringify(st.v || {})) }]), cur: id, scMsg: 'Copie créée et ouverte : modifiez ce qui change.' }); },
+        addNew: () => { const id = this.newId(); this.setState({ scen: list.concat([{ id: id, name: 'Scénario ' + id, v: {} }]), cur: id, v: {}, step: 0, screen: '', edited: false }); },
+        hasScMsg: !!st.scMsg, scMsg: st.scMsg || '', needImpCode: !!st.impBlob, impCode: st.impCode || '', onImpCode: (e) => this.setState({ impCode: e.target.value }), impDecrypt: () => this.impDecrypt(),
+        doExport: () => this.doExport(), doImport: () => this.doImport(),
+        expHelp: st.prot ? 'Exportez vos scénarios dans un fichier, chiffré avec votre code personnel. Vous pourrez le réimporter ici ou sur un autre appareil.' : 'Exportez vos scénarios dans un fichier pour ne pas les perdre. Sans code personnel, le fichier n\u2019est pas protégé.',
+        cmpLabel: sel.length >= 2 ? 'Comparer ' + sel.length + ' scénarios' : 'Cochez 2 ou 3 scénarios à comparer',
+        cmpStyle: 'width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:600;' + (sel.length >= 2 ? 'background:#1D4ED8;color:#FFFFFF' : 'background:#E2E8F0;color:#64748B'),
+        compare: () => { if (sel.length >= 2) this.setState({ screen: 'cmp' }); } });
+      vals.scList = list.map((x) => {
+        const r = x.id === st.cur ? this.compute() : this.computeFor(x.v), on = sel.indexOf(x.id) >= 0, isCur = x.id === st.cur, ask = st.delAsk === x.id;
+        return { name: x.name || 'Sans nom', sub: Object.keys(x.v || {}).length ? (r.solde >= 0 ? 'Reste à payer' : 'Remboursement') : 'Pas encore rempli', solde: this.eur(Math.abs(r.solde)), sel: on, selLabel: (on ? 'Retirer ' : 'Ajouter ') + (x.name || '') + ' de la comparaison', chkTxt: on ? '✓' : '',
+          chk: 'flex:none;width:30px;height:30px;border-radius:8px;font-size:16px;font-weight:700;' + (on ? 'background:#1D4ED8;color:#FFFFFF;border:0' : 'background:#FFFFFF;border:2px solid #94A3B8;color:#FFFFFF'),
+          box: 'background:#FFFFFF;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;' + (isCur ? 'border:2px solid #1D4ED8' : 'border:1px solid #E2E8F0'),
+          toggle: () => { const s2 = on ? sel.filter((i) => i !== x.id) : sel.concat([x.id]); if (s2.length > 3) return this.setState({ scMsg: 'Vous pouvez comparer 3 scénarios au maximum.' }); this.setState({ sel: s2, scMsg: '' }); },
+          isCur: isCur, notCur: !isCur, open: () => this.setState({ scen: list, cur: x.id, v: x.v || {}, screen: '', delAsk: 0 }),
+          canDel: list.length > 1, delLabel: ask ? 'Confirmer la suppression' : 'Supprimer',
+          del: () => { if (!ask) return this.setState({ delAsk: x.id }); const rest = list.filter((y) => y.id !== x.id), nc = isCur ? rest[0] : null; this.setState(Object.assign({ scen: rest, sel: sel.filter((i) => i !== x.id), delAsk: 0 }, nc ? { cur: nc.id, v: nc.v || {} } : {})); } };
+      });
+      if (isCmp) {
+        const cols = sel.map((id) => list.find((x) => x.id === id)), rs = cols.map((x) => (x.id === st.cur ? this.compute() : this.computeFor(x.v)));
+        const head = 'padding:10px 4px;font-size:12.5px;font-weight:700;color:#1E3A8A;border-bottom:1px solid #E2E8F0', lab = 'padding:10px 4px;font-size:12.5px;color:#475569;border-bottom:1px solid #E2E8F0', val = 'padding:10px 4px;font-size:13px;font-weight:600;text-align:right;border-bottom:1px solid #E2E8F0;white-space:nowrap';
+        const rows = [['Impôt sur le revenu', (r) => this.eur(r.ir)], ['Prélèvements sociaux', (r) => this.eur(r.ps)], ['Total dû', (r) => this.eur(r.ir + r.ps)], ['Déjà payé', (r) => this.eur(r.paye)], ['Reste à payer (ou remboursé si −)', (r) => this.eur(r.solde)], ['Tranche marginale', (r) => r.tmi + ' %'], ['Écart avec le 1er', (r) => { const d = r.solde - rs[0].solde; return (d > 0 ? '+ ' : '') + this.eur(d); }]];
+        const cells = [{ t: '', st: head }].concat(cols.map((x) => ({ t: x.name || 'Sans nom', st: head + ';text-align:right' })));
+        rows.forEach((rw) => { cells.push({ t: rw[0], st: lab }); rs.forEach((r) => cells.push({ t: rw[1](r), st: val })); });
+        vals.cmpCells = cells; vals.cmpGrid = 'display:grid;grid-template-columns:minmax(84px,1.2fr) repeat(' + cols.length + ',minmax(70px,1fr));min-width:' + (84 + 72 * cols.length) + 'px';
+      } else { vals.cmpCells = []; vals.cmpGrid = ''; }
+      return vals;
+    }
     if (step < N) {
       const st = s[step], g = st.gate ? this.raw(st.gate) : null, lastOfSec = step + 1 >= N || s[step + 1].sec !== st.sec;
       vals.next = () => (this.state.edited && lastOfSec ? go(N) : go(step + 1));
@@ -634,7 +1024,7 @@ class Component extends DCLogic {
       vals.next = () => go(N);
       const tab = this.state.tab, sec = this.section(tab, r), first = s.findIndex((x) => x.sec === tab);
       const names = [['rev', 'Revenus'], ['fr', 'Frais'], ['immo', 'Immo'], ['cap', 'Épargne'], ['res', 'Résultat'], ['cases', 'Cases']];
-      Object.assign(vals, { secName: sec.name, cardLabel: sec.cardLabel, cardValue: sec.cardValue, cardSub: sec.cardSub, lines: sec.lines, hasAlerts: tab === 'res' && r.alerts.length > 0, alerts: r.alerts, isResTab: tab === 'res', reset: () => this.setState({ v: {}, step: 0, tab: 'res', edited: false }), editLabel: tab === 'cases' ? 'Modifier mes réponses' : first >= 0 ? 'Modifier : ' + sec.name.toLowerCase() : 'Ajouter des revenus', edit: () => this.setState({ step: Math.max(0, first), edited: first >= 0 }) });
+      Object.assign(vals, { secName: sec.name, cardLabel: sec.cardLabel, cardValue: sec.cardValue, cardSub: sec.cardSub, lines: sec.lines, hasAlerts: tab === 'res' && r.alerts.length > 0, alerts: r.alerts, isResTab: tab === 'res', isProtOv: tab === 'res' && !!this.state.prot, lockNow: () => this.lock(), reset: () => this.setState({ v: {}, scen: [{ id: 1, name: 'Ma situation', v: {} }], cur: 1, sel: [], step: 0, tab: 'res', edited: false }), editLabel: tab === 'cases' ? 'Modifier mes réponses' : first >= 0 ? 'Modifier : ' + sec.name.toLowerCase() : 'Ajouter des revenus', edit: () => this.setState({ step: Math.max(0, first), edited: first >= 0 }) });
       vals.tabs = names.map((t) => ({ label: t[1], pick: () => this.setState({ tab: t[0] }), style: 'border:0;background:transparent;padding:12px 0;min-height:44px;font-size:11px;' + (t[0] === tab ? 'font-weight:700;color:#1D4ED8;box-shadow:inset 0 3px 0 #1D4ED8' : 'color:#475569') }));
     }
     return vals;
