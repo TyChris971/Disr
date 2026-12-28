@@ -429,6 +429,27 @@ class Component extends DCLogic {
     let id = this.newId(); const add = o.scen.map((x) => ({ id: id++, name: (x.name || 'Scénario') + ' (importé)', v: x.v || {} }));
     this.setState({ scen: this.syncScen().concat(add), scMsg: add.length + ' scénario(s) importé(s).' });
   }
+  joursCalc(d) {
+    const F = this.params().feries, keys = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'], on = keys.map((k) => this.yes('jw' + d + '_' + k));
+    if (!on.some((x) => x)) return { ok: false, total: 0 };
+    let base = 0; const dt = new Date(Date.UTC(F.annee, 0, 1)); while (dt.getUTCFullYear() === F.annee) { if (on[dt.getUTCDay()]) base++; dt.setUTCDate(dt.getUTCDate() + 1); }
+    const fer = F.dates.filter((x) => on[new Date(x + 'T00:00:00Z').getUTCDay()] && !(x === F.pentecote && this.yes('pent' + d))).length;
+    const tele = this.yes('au' + d) ? Math.round(this.n('tele' + d)) : 0, off = Math.round(this.n('cgj' + d)) + Math.round(this.n('rtt' + d)) + Math.round(this.n('abs' + d));
+    const trav = Math.max(0, base - fer - off); return { ok: true, base: base, fer: fer, off: off, trav: trav, tele: tele, total: Math.max(0, trav - tele) };
+  }
+  nrMode(d) { return this.raw('nrMode' + d, this.n('nrep' + d) > 0 ? 'saisie' : 'auto'); }
+  joursSurPlace(d) { return this.raw('jMode' + d, 'saisie') === 'calc' ? this.joursCalc(d).total : this.n('jours' + d); }
+  partTicket(d) { const m = this.raw('tkMode' + d, 'part'); if (m === 'pct') return Math.round(this.n('tkV' + d) * this.n('tkP' + d)) / 100; if (m === 'paie') { const nb = this.n('tkN' + d); return nb > 0 ? Math.max(0, Math.round((this.n('tkV' + d) - this.n('tkR' + d) / nb) * 100) / 100) : 0; } return this.n('part' + d); }
+  joursFields(d) {
+    const f = [this.ch('jMode' + d, 'Jours travaillés sur place', [['Je connais le nombre', 'saisie'], ['Calculer pour moi', 'calc']], 'saisie')];
+    if (this.raw('jMode' + d, 'saisie') !== 'calc') { f.push(this.num('jours' + d, 'Nombre de jours travaillés sur place')); return f; }
+    f.push({ kind: 'multi', id: 'jw' + d, label: 'Vos jours de travail habituels', opts: [['Lun', 'lun'], ['Mar', 'mar'], ['Mer', 'mer'], ['Jeu', 'jeu'], ['Ven', 'ven'], ['Sam', 'sam'], ['Dim', 'dim']] });
+    f.push(this.num('cgj' + d, 'Jours de congés pris (en jours de travail)'), this.num('rtt' + d, 'Jours de RTT pris'), this.num('abs' + d, 'Autres absences (arrêt, enfant malade, formation…), en jours'));
+    f.push(this.ch('pent' + d, 'Avez-vous travaillé le lundi de Pentecôte ?', [['Oui', 'oui'], ['Non', 'non']], 'non'));
+    f.push({ kind: 'info', id: 'jinfo' + d, label: '', text: this.joursTxt(d) });
+    return f;
+  }
+  joursTxt(d) { const j = this.joursCalc(d); if (!j.ok) return 'Touchez vos jours de travail pour lancer le calcul.'; return j.base + ' jours de travail possibles en ' + this.params().feries.annee + ', moins ' + j.fer + ' jours fériés et ' + j.off + ' jours d\u2019absence : ' + j.trav + ' jours travaillés' + (j.tele ? ', dont ' + j.tele + ' en télétravail : ' + j.total + ' jours sur place.' : '.') + ' Les jours fériés tombés pendant vos congés ne sont retirés qu\u2019une fois : ne les comptez pas dans les congés.'; }
   faq() {
     const K = this.params(), e = (x) => Math.round(x).toLocaleString('fr-FR') + ' €', p = (x) => String(Math.round(x * 1000) / 10).replace('.', ',') + ' %', F = K.fraisReels;
     return [
@@ -580,9 +601,14 @@ class Component extends DCLogic {
     if (this.has('ba')) s.push({ sec: 'rev', title: 'Revenus · agriculture', q: 'Vos recettes agricoles (micro-BA)', help: 'Le bénéfice est égal à la moyenne des recettes de 2023, 2024 et 2025, moins 87 %.', fields: [this.num('baMoy', 'Moyenne des recettes sur 3 ans, hors taxes (€)')] });
     if (this.has('exc')) s.push({ sec: 'rev', title: 'Revenus · exceptionnels', q: 'Un revenu exceptionnel en 2025 ?', help: 'Prime de départ, indemnité imposable… Il est imposé avec le « système du quotient » pour éviter un saut de tranche.', fields: [this.num('exc', 'Montant net imposable (€)')] });
     if (this.has('sal')) decl.forEach((d) => {
-      s.push({ sec: 'fr', title: 'Frais réels · déclarant ' + d, q: 'Allez-vous travailler en voiture ?', gate: 'tr' + d, fields: [this.num('dist' + d, 'Distance aller (km)'), this.num('jours' + d, 'Jours travaillés sur place'), this.num('cv' + d, 'Puissance fiscale (CV)'), this.ch('elec' + d, 'Véhicule électrique ?', yn)] });
-      const fr = [this.num('nrep' + d, 'Nombre de repas dans l\u2019année'), this.num('prix' + d, 'Prix moyen d\u2019un repas (vide si pas de facture)'), this.ch('tick' + d, 'Avez-vous des titres-restaurant ?', yn)];
-      if (this.yes('tick' + d)) fr.push(this.num('part' + d, 'Part payée par l\u2019employeur, par titre (€)'));
+      s.push({ sec: 'fr', title: 'Frais réels · déclarant ' + d, q: 'Allez-vous travailler en voiture ?', gate: 'tr' + d, fields: [this.num('dist' + d, 'Distance aller (km)')].concat(this.joursFields(d), [this.num('cv' + d, 'Puissance fiscale (CV)'), this.ch('elec' + d, 'Véhicule électrique ?', yn)]) });
+      const fr = []; if (!this.yes('tr' + d)) fr.push(...this.joursFields(d));
+      fr.push(this.ch('nrMode' + d, 'Combien de repas compter ?', [['Un par jour travaillé sur place', 'auto'], ['Je saisis le nombre', 'saisie']], this.nrMode(d)));
+      if (this.nrMode(d) === 'saisie') fr.push(this.num('nrep' + d, 'Nombre de repas dans l\u2019année'));
+      fr.push( this.num('prix' + d, 'Prix moyen d\u2019un repas (vide si pas de facture)'), this.ch('tick' + d, 'Avez-vous des titres-restaurant ?', yn));
+      if (this.yes('tick' + d)) { const tm = this.raw('tkMode' + d, 'part'); fr.push(this.ch('tkMode' + d, 'Part payée par l\u2019employeur : que savez-vous ?', [['Je connais le montant', 'part'], ['La valeur du titre et le pourcentage', 'pct'], ['Ma fiche de paie', 'paie']], 'part'));
+        if (tm === 'part') fr.push(this.num('part' + d, 'Part payée par l\u2019employeur, par titre (€)'));
+        else { fr.push(this.num('tkV' + d, 'Valeur d\u2019un titre-restaurant (€)')); if (tm === 'pct') fr.push(this.num('tkP' + d, 'Pourcentage payé par l\u2019employeur (%)')); else fr.push(this.num('tkR' + d, 'Retenue « titres-restaurant » sur une fiche de paie (€)'), this.num('tkN' + d, 'Nombre de titres reçus ce mois-là')); fr.push({ kind: 'info', id: 'tkinfo' + d, label: '', text: 'Part employeur retenue : ' + String(this.partTicket(d).toFixed(2)).replace('.', ',') + ' € par titre.' }); } }
       s.push({ sec: 'fr', title: 'Frais réels · déclarant ' + d, q: 'Mangez-vous sur votre lieu de travail ?', gate: 're' + d, fields: fr });
       s.push({ sec: 'fr', title: 'Frais réels · déclarant ' + d, q: 'Du télétravail ou d\u2019autres frais professionnels ?', gate: 'au' + d, fields: [this.num('tele' + d, 'Jours de télétravail sans allocation'), this.num('autr' + d, 'Autres frais (€)')] });
     });
@@ -616,6 +642,7 @@ class Component extends DCLogic {
     placements: { pfu: 0.128, abatDividendesBareme: 0.4, avTaux: 0.075, avAbatSeul: 4600, avAbatCouple: 9200 },
     ps: { foncier: 0.172, patrimoine: 0.186, pvImmo: 0.172, solidarite: 0.075 },
     charges: { pensionEnfantMajeur: 6855 },
+    feries: { annee: 2025, dates: ['2025-01-01', '2025-04-21', '2025-05-01', '2025-05-08', '2025-05-29', '2025-06-09', '2025-07-14', '2025-08-15', '2025-11-01', '2025-11-11', '2025-12-25'], pentecote: '2025-06-09' },
     agees: { seuil1: 17670, abat1: 2822, seuil2: 28430, abat2: 1411 },
     dons: { taux75: 0.75, plafond75avant14oct: 1000, plafond75: 2000, taux66: 0.66, limiteRevenu: 0.2 },
     credits: { emploiTaux: 0.5, emploiBase: 12000, emploiParEnfant: 1500, emploiMax: 15000, gardeTaux: 0.5, gardeParEnfant: 3500, syndicatTaux: 0.66, syndicatLimite: 0.01 },
@@ -652,8 +679,8 @@ class Component extends DCLogic {
       const sal = this.has('sal') ? this.n('sal' + d) + ijI : 0; salTot += sal; o['ij' + d] = ijI;
       const ab = sal > 0 ? Math.min(sal, Math.min(K.salaires.abatMax, Math.max(K.salaires.abatMin, sal * K.salaires.abatTaux))) : 0;
       let kmA = 0, fkm = 0, frep = 0, fau = 0;
-      if (this.has('sal') && this.yes('tr' + d)) { kmA = 2 * this.n('jours' + d) * Math.min(this.n('dist' + d), K.fraisReels.kmMaxSansJustif); fkm = Math.round(this.km(kmA, this.n('cv' + d)) * (this.yes('elec' + d) ? 1 + K.fraisReels.majElec : 1)); }
-      if (this.has('sal') && this.yes('re' + d)) { const p = this.n('prix' + d); frep = Math.round(this.n('nrep' + d) * Math.max(0, (p > 0 ? Math.min(p, K.fraisReels.repasPlafond) - K.fraisReels.repasDomicile : K.fraisReels.repasDomicile) - (this.yes('tick' + d) ? this.n('part' + d) : 0))); }
+      if (this.has('sal') && this.yes('tr' + d)) { kmA = 2 * this.joursSurPlace(d) * Math.min(this.n('dist' + d), K.fraisReels.kmMaxSansJustif); fkm = Math.round(this.km(kmA, this.n('cv' + d)) * (this.yes('elec' + d) ? 1 + K.fraisReels.majElec : 1)); }
+      if (this.has('sal') && this.yes('re' + d)) { const p = this.n('prix' + d); const nR = this.nrMode(d) === 'saisie' ? this.n('nrep' + d) : this.joursSurPlace(d); frep = Math.round(nR * Math.max(0, (p > 0 ? Math.min(p, K.fraisReels.repasPlafond) - K.fraisReels.repasDomicile : K.fraisReels.repasDomicile) - (this.yes('tick' + d) ? this.partTicket(d) : 0))); }
       if (this.has('sal') && this.yes('au' + d)) fau = Math.round(Math.min(this.n('tele' + d) * K.fraisReels.teleJour, K.fraisReels.teleAn)) + this.n('autr' + d);
       const fr = fkm + frep + fau, ded = Math.min(sal, Math.max(fr, ab));
       o.decl.push({ d, sal, ab, kmA, fkm, frep, fau, fr, ded, reels: fr > ab });
