@@ -445,6 +445,7 @@ class Component extends DCLogic {
       ['sal', 'C\u2019est quoi le net imposable ?', 'Le montant de salaire à déclarer. Il figure en cumul annuel sur la fiche de paie de décembre. Il est un peu plus élevé que le net payé sur votre compte, car une partie de la CSG n\u2019est pas déductible.', 'net imposable fiche paie salaire cumul decembre', 'sal'],
       ['sal', 'La déclaration est préremplie : dois-je tout ressaisir ?', 'Non. Vérifiez seulement les montants préremplis (salaires, retraites, chômage) et corrigez-les s\u2019ils sont faux. L\u2019appli vous indique les cases pour comparer.', 'prerempli preremplie verifier', 'sal'],
       ['sal', 'Les heures supplémentaires sont-elles imposées ?', 'Elles sont exonérées jusqu\u2019à 7 500 € par an et par personne. Ce montant est prérempli case 1GH (1HH) : ne l\u2019ajoutez pas au salaire.', 'heures supplementaires sup exonerees 1gh', 'sal'],
+      ['sal', 'Arrêt maladie ou accident du travail : que déclarer ?', 'Les indemnités journalières s\u2019ajoutent au salaire (case 1AJ ou 1BJ) : en totalité pour la maladie, la maternité ou la paternité, pour moitié en cas d\u2019accident du travail ou de maladie professionnelle, et pas du tout pour une affection de longue durée. Si l\u2019employeur a maintenu votre salaire, elles sont déjà dans le net imposable de la fiche de paie. L\u2019appli pose les questions et fait le calcul.', 'arret maladie accident travail indemnites journalieres ij cpam ameli ald maternite', 'ij'],
       ['sal', 'Le chômage est-il imposable ?', 'Oui, les allocations chômage s\u2019ajoutent aux salaires (case 1AP). Elles bénéficient aussi de l\u2019abattement de 10 %.', 'chomage france travail allocations 1ap', 'sal'],
       ['sal', 'C\u2019est quoi l\u2019abattement de 10 % ?', 'Une déduction automatique pour vos frais professionnels : 10 % du salaire, au minimum ' + e(K.salaires.abatMin) + ' et au maximum ' + e(K.salaires.abatMax) + ' par personne. Rien à faire, sauf si vous déclarez vos frais réels.', 'abattement 10 forfait deduction frais', 'sal'],
       ['sal', 'Retraite : quel abattement ?', 'Les retraites ont leur propre abattement de 10 %, au minimum ' + e(K.retraites.abatMin) + ' par personne et au maximum ' + e(K.retraites.abatMax) + ' pour tout le foyer.', 'retraite pension abattement 10 1as', 'pen'],
@@ -564,7 +565,15 @@ class Component extends DCLogic {
     f2.push(this.ch('ac', 'Plus de 74 ans et carte du combattant (ou veuf, veuve d\u2019ancien combattant) ?', yn), this.num('enfinv', 'Nombre d\u2019enfants à charge titulaires d\u2019une carte d\u2019invalidité'));
     if (!c && this.n('enf') + this.n('alt') === 0) f2.push(this.ch('casL', 'Vivant seul(e), avez-vous élevé seul(e) un enfant pendant au moins 5 ans ?', yn));
     s.push({ sec: 'rev', title: 'Revenus · foyer', q: 'Une situation particulière ?', help: 'Invalidité, ancien combattant, enfant invalide… Chacune peut ajouter une demi-part.', gate: 'sp', fields: f2 });
-    if (this.has('sal')) { const f = [this.num('sal1', 'Déclarant 1 (€ par an)')]; if (c) f.push(this.num('sal2', 'Déclarant 2 (€ par an)')); s.push({ sec: 'rev', title: 'Revenus · salaires', q: 'Vos salaires annuels imposables', help: 'Sans les heures supplémentaires exonérées (jusqu\u2019à 7 500 € par personne), qui ne sont pas imposées.', fields: f }); }
+    if (this.has('sal')) { const f = []; (c ? [1, 2] : [1]).forEach((d) => { const w = c ? ' (déclarant ' + d + ')' : '';
+      f.push(this.num('sal' + d, c ? 'Déclarant ' + d + ' : salaire net imposable (€ par an)' : 'Salaire net imposable (€ par an)'));
+      f.push(this.ch('ij' + d, 'En arrêt de travail en 2025' + w + ' ?', yn, 'non'));
+      if (this.yes('ij' + d)) {
+        f.push(this.ch('ijEmp' + d, 'Pendant l\u2019arrêt, qui vous a payé' + w + ' ?', [['Mon employeur a continué à me payer', 'oui'], ['La CPAM (ou la MSA) m\u2019a payé directement', 'non']], 'non'));
+        if (this.raw('ijEmp' + d, 'non') === 'oui') f.push({ kind: 'info', id: 'ijinfo' + d, label: '', text: 'Rien à ajouter : les indemnités sont déjà comprises dans le net imposable de votre fiche de paie. Pour un accident du travail, vérifiez que seule la moitié y a été comptée.' });
+        else { f.push(this.ch('ijT' + d, 'Type d\u2019arrêt' + w, [['Maladie, maternité ou paternité', 'mal'], ['Accident du travail ou maladie professionnelle', 'at'], ['Affection de longue durée (ALD)', 'ald']], 'mal'));
+          if (this.raw('ijT' + d, 'mal') === 'ald') f.push({ kind: 'info', id: 'ijinfo' + d, label: '', text: 'Les indemnités liées à une affection de longue durée ne sont pas imposables : n\u2019indiquez que votre salaire.' });
+          else { f.push(this.num('ijM' + d, 'Indemnités journalières reçues' + w + ' (€)')); f.push(this.ch('ijS' + d, 'Ce montant vient de :', [['Mon relevé fiscal ameli (montant imposable)', 'fisc'], ['L\u2019addition de mes relevés de paiement', 'paie']], 'fisc')); } } } }); s.push({ sec: 'rev', title: 'Revenus · salaires', q: 'Vos salaires annuels imposables', help: 'Sans les heures supplémentaires exonérées (jusqu\u2019à 7 500 € par personne), qui ne sont pas imposées.', fields: f }); }
     if (this.has('ret')) { const f = [this.num('pen1', 'Déclarant 1 (€ par an)')]; if (c) f.push(this.num('pen2', 'Déclarant 2 (€ par an)')); s.push({ sec: 'rev', title: 'Revenus · retraites', q: 'Vos pensions de retraite imposables', fields: f }); }
     if (this.has('micro')) s.push({ sec: 'rev', title: 'Revenus · auto-entreprise', q: 'Votre activité de micro-entrepreneur', fields: [this.num('ca', 'Chiffre d\u2019affaires 2025 (€)'), this.ch('typeE', 'Type d\u2019activité', [['Vente de marchandises', 'vente'], ['Services (BIC)', 'serv'], ['Profession libérale (BNC)', 'bnc']], 'serv'), this.ch('vl', 'Avez-vous opté pour le versement libératoire ?', yn)] });
     if (this.has('pro')) s.push({ sec: 'rev', title: 'Revenus · entreprise', q: 'Votre bénéfice d\u2019entreprise au régime réel', help: 'Commerçant, artisan, profession libérale ou exploitant agricole au réel : indiquez le résultat de votre comptabilité (liasse fiscale).', fields: [this.num('benef', 'Bénéfice imposable, ou déficit en négatif (€)'), this.ch('benefPro', 'Activité exercée à titre professionnel ?', yn, 'oui')] });
@@ -639,7 +648,8 @@ class Component extends DCLogic {
     // Salaires et frais
     let R = 0, salTot = 0;
     decl.forEach((d) => {
-      const sal = this.has('sal') ? this.n('sal' + d) : 0; salTot += sal;
+      const ijI = this.has('sal') && this.yes('ij' + d) && this.raw('ijEmp' + d, 'non') === 'non' && this.raw('ijT' + d, 'mal') !== 'ald' ? Math.round(this.n('ijM' + d) * (this.raw('ijS' + d, 'fisc') === 'paie' && this.raw('ijT' + d, 'mal') === 'at' ? 0.5 : 1)) : 0;
+      const sal = this.has('sal') ? this.n('sal' + d) + ijI : 0; salTot += sal; o['ij' + d] = ijI;
       const ab = sal > 0 ? Math.min(sal, Math.min(K.salaires.abatMax, Math.max(K.salaires.abatMin, sal * K.salaires.abatTaux))) : 0;
       let kmA = 0, fkm = 0, frep = 0, fau = 0;
       if (this.has('sal') && this.yes('tr' + d)) { kmA = 2 * this.n('jours' + d) * Math.min(this.n('dist' + d), K.fraisReels.kmMaxSansJustif); fkm = Math.round(this.km(kmA, this.n('cv' + d)) * (this.yes('elec' + d) ? 1 + K.fraisReels.majElec : 1)); }
@@ -647,6 +657,7 @@ class Component extends DCLogic {
       if (this.has('sal') && this.yes('au' + d)) fau = Math.round(Math.min(this.n('tele' + d) * K.fraisReels.teleJour, K.fraisReels.teleAn)) + this.n('autr' + d);
       const fr = fkm + frep + fau, ded = Math.min(sal, Math.max(fr, ab));
       o.decl.push({ d, sal, ab, kmA, fkm, frep, fau, fr, ded, reels: fr > ab });
+      if (this.has('sal') && this.yes('ij' + d) && fr > 0) A('Déclarant ' + d + ' en arrêt : pour les frais réels, ne comptez que les jours réellement travaillés (pas les jours d\u2019arrêt).');
       R += sal - ded;
     });
     o.pens = 0; o.pensAb = 0;
@@ -838,6 +849,10 @@ class Component extends DCLogic {
       perV: 'Versements volontaires sur un plan d\u2019épargne retraite (PER) individuel.',
       perP: 'Le « plafond épargne retraite » figure à la fin de votre dernier avis d\u2019impôt.',
       d75: 'Dons à des organismes qui aident les personnes en difficulté (Restos du Cœur, Secours populaire…). Réduction de 75 % dans la limite de 1 000 € pour les dons faits jusqu\u2019au 13 octobre 2025, et de 2 000 € au total en comptant ceux faits ensuite. Au-delà : 66 %.',
+      ij1: 'Arrêt maladie, maternité, paternité ou accident du travail. Les indemnités journalières versées par la Sécurité sociale sont imposables comme un salaire, sauf : accident du travail ou maladie professionnelle (moitié seulement) et affection de longue durée (exonérées).',
+      ij2: 'Arrêt maladie, maternité, paternité ou accident du travail. Les indemnités journalières versées par la Sécurité sociale sont imposables comme un salaire, sauf : accident du travail ou maladie professionnelle (moitié seulement) et affection de longue durée (exonérées).',
+      ijS1: 'Le relevé fiscal annuel (ameli.fr, Mes paiements, Relevé fiscal) donne directement le montant imposable : c\u2019est le plus fiable. Si vous additionnez vos relevés de paiement, l\u2019appli retire elle-même la moitié pour un accident du travail.',
+      ijS2: 'Le relevé fiscal annuel (ameli.fr, Mes paiements, Relevé fiscal) donne directement le montant imposable : c\u2019est le plus fiable. Si vous additionnez vos relevés de paiement, l\u2019appli retire elle-même la moitié pour un accident du travail.',
       colA: 'N\u2019indiquez ici que les enfants en résidence alternée, pas dans les lignes précédentes. Chaque parent a droit à la moitié de la réduction : 30,50 € au collège, 76,50 € au lycée, 91,50 € dans le supérieur.',
       ne1: 'Les personnes de plus de 65 ans aux revenus modestes ont droit à un abattement automatique (2 822 € si le revenu net du foyer ne dépasse pas 17 670 €, 1 411 € jusqu\u2019à 28 430 €). Rien à déclarer : l\u2019administration connaît votre date de naissance.',
       emp: 'Ménage, jardinage, soutien scolaire, garde à domicile… Indiquez le coût total après les aides (Cesu, Pajemploi…).',
@@ -863,8 +878,8 @@ class Component extends DCLogic {
       case 'ac': return this.yes('ac') ? 'Cocher la case ' + (c ? 'S' : 'W') : '';
       case 'enfinv': return cnt('G') + (v ? ' (ligne I pour un enfant en garde alternée)' : '');
       case 'casL': return this.yes('casL') ? 'Cocher la case L' : '';
-      case 'sal1': return amt('1AJ') + ' (heures sup. exonérées : case 1GH, préremplie)';
-      case 'sal2': return amt('1BJ') + ' (heures sup. exonérées : case 1HH, préremplie)';
+      case 'sal1': case 'sal2': { const d = id === 'sal1' ? 1 : 2, x = (r.decl || []).find((y) => y.d === d), tot = x ? x.sal : v; return 'Case ' + (d === 1 ? '1AJ' : '1BJ') + (tot ? ' : ' + this.eur(tot) : '') + ((r['ij' + d] || 0) ? ' (salaire + indemnités journalières)' : '') + ' · heures sup. exonérées : case ' + (d === 1 ? '1GH' : '1HH') + ', préremplie'; }
+      case 'ijM1': case 'ijM2': { const d = id === 'ijM1' ? 1 : 2; return (r['ij' + d] || 0) ? 'Part imposable retenue : ' + this.eur(r['ij' + d]) + ', ajoutée case ' + (d === 1 ? '1AJ' : '1BJ') : ''; }
       case 'pen1': return amt('1AS');
       case 'pen2': return amt('1BS');
       case 'ca': { const t = this.raw('typeE', 'serv'); return amt((this.yes('vl') ? { vente: '5TA', serv: '5TB', bnc: '5TE' } : { vente: '5KO', serv: '5KP', bnc: '5HQ' })[t]) + ' de la 2042-C-PRO' + V; }
