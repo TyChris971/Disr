@@ -320,6 +320,53 @@ button{-webkit-tap-highlight-color:transparent}
       <button data-on-click="{{openScen}}" style="align-self:flex-start;margin-top:6px;border:1px solid #BFDBFE;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;background:#EFF6FF;color:#1D4ED8">Scénario : {{curName}} · Comparer ›</button>
       <button data-on-click="{{openShare}}" style="align-self:flex-start;margin-top:6px;border:1px solid #BBF7D0;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;background:#F0FDF4;color:#166534">Partager avec mon conjoint ›</button>
     </div>
+    <sc-if value="{{isBlocks}}">
+    <div style="flex:1;overflow:auto;padding:6px {{padX}} 24px;display:flex;flex-direction:column;gap:16px">
+      <div style="background:#0F172A;color:#FFFFFF;border-radius:20px;padding:22px 26px;display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center">
+        <div style="display:flex;flex-direction:column;gap:4px;min-width:180px">
+          <span style="font-size:13px;color:#CBD5E1">{{cardLabel}}</span>
+          <span style="font-size:40px;font-weight:700;letter-spacing:-1px">{{cardValue}}</span>
+          <span style="font-size:13px;color:#CBD5E1">{{cardSub}}</span>
+        </div>
+        <div style="flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 28px">
+          <sc-for list="{{heroLines}}" as="h">
+            <div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#E2E8F0"><span>{{h.label}}</span><b style="color:#FFFFFF;white-space:nowrap">{{h.value}}</b></div>
+          </sc-for>
+        </div>
+      </div>
+      <sc-if value="{{hasAlerts}}">
+        <div style="background:#FFF7ED;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+          <b style="font-size:14px;color:#7C2D12">À vérifier</b>
+          <sc-for list="{{alerts}}" as="a">
+            <span style="font-size:13px;color:#7C2D12;line-height:1.45">• {{a.text}}</span>
+          </sc-for>
+        </div>
+      </sc-if>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;align-items:start">
+        <sc-for list="{{blocks}}" as="k">
+          <div style="background:#FFFFFF;border-radius:16px;padding:18px 18px 12px;display:flex;flex-direction:column">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><b style="font-size:16px">{{k.name}}</b><span style="font-size:14px;font-weight:700;color:{{k.valColor}};white-space:nowrap">{{k.value}}</span></div>
+            <span style="font-size:12.5px;color:#475569;line-height:1.45;margin-top:4px">{{k.sub}}</span>
+            <sc-for list="{{k.lines}}" as="l">
+              <sc-if value="{{l.isHeading}}">
+                <div style="padding:12px 0 4px;font-size:12.5px;font-weight:700;color:#1D4ED8">{{l.label}}</div>
+              </sc-if>
+              <sc-if value="{{l.isLine}}">
+                <div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #E2E8F0;font-size:13.5px"><span>{{l.label}}</span><b style="{{l.vs}}">{{l.value}}</b></div>
+              </sc-if>
+            </sc-for>
+            <button data-on-click="{{k.act}}" style="align-self:flex-start;border:0;background:transparent;padding:10px 0 4px;font-size:14px;font-weight:600;color:#1D4ED8;cursor:pointer">{{k.actLabel}}</button>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <sc-if value="{{isProtOv}}"><button data-on-click="{{lockNow}}" style="border:1px solid #CBD5E1;border-radius:12px;padding:10px 14px;font-size:14px;background:#FFFFFF;color:#0F172A">Verrouiller maintenant</button></sc-if>
+        <button data-on-click="{{reset}}" style="border:0;border-radius:12px;padding:10px 0;font-size:14px;background:transparent;color:#B91C1C">Effacer toutes mes réponses</button>
+        <span style="flex:1;min-width:260px;font-size:12px;color:#475569;line-height:1.5;text-align:right">{{rulesLabel}}. Estimation qui ne remplace pas le simulateur officiel de impots.gouv.fr.</span>
+      </div>
+    </div>
+    </sc-if>
+    <sc-if value="{{notBlocks}}">
     <div style="flex:1;overflow:auto;padding:10px {{padX}} 16px;display:flex;flex-direction:column;gap:14px">
       <div style="background:#0F172A;color:#FFFFFF;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:6px">
         <span style="font-size:13px;color:#CBD5E1">{{cardLabel}}</span>
@@ -351,6 +398,7 @@ button{-webkit-tap-highlight-color:transparent}
       </sc-if>
       <span style="font-size:12px;color:#475569;line-height:1.5">{{rulesLabel}}. Estimation qui ne remplace pas le simulateur officiel de impots.gouv.fr.</span>
     </div>
+    </sc-if>
     <sc-if value="{{notTopTabs}}">
     <nav style="background:#FFFFFF;border-top:1px solid #E2E8F0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 4px 22px">
       <sc-for list="{{tabs}}" as="t">
@@ -645,17 +693,18 @@ class Component extends DCLogic {
     const base = 'border:0;border-radius:10px;padding:9px 13px;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;';
     const out = secs.map(([id, label]) => {
       const key = id === 'red' ? 'res' : id, idx = []; s.forEach((x, i) => { if (x.sec === key) idx.push(i); });
-      const none = idx.length === 0, cur = inOv ? (tab === id) : curSec === key, done = !none && (inOv || idx[idx.length - 1] < step) && !cur;
-      const overviewSec = inOv && id !== 'red';
+      const none = idx.length === 0, cur = inOv ? false : curSec === key, done = !none && (inOv || idx[idx.length - 1] < step) && !cur;
+      const overviewSec = false;
       const pick = () => { if (overviewSec) return this.setState({ tab: id }); if (none) return this.setState({ step: 0, edited: inOv || this.state.edited }); this.setState({ step: idx[0], edited: inOv || this.state.edited }); };
       const style = base + (cur ? 'background:#1D4ED8;color:#FFFFFF' : none ? 'background:transparent;color:#94A3B8;font-weight:500' : 'background:transparent;color:#334155');
       return { label: label + (none ? ' · non concerné' : done ? ' ✓' : ''), tip: none ? 'Vous avez répondu que cela ne vous concerne pas. Touchez pour modifier.' : '', pick, style };
     });
     let nb = 0; try { nb = this.section('cases', r).lines.filter((l) => l.isLine).length; } catch (e) {}
-    out.push({ label: 'Résultat · ' + this.eur(r.solde), tip: '', pick: () => this.setState({ step: N, tab: 'res' }), style: base + 'margin-left:auto;' + (inOv && tab === 'res' ? 'background:#1D4ED8;color:#FFFFFF' : 'background:#EFF6FF;color:#1D4ED8') });
+    out.push({ label: 'Résultat · ' + this.eur(r.solde), tip: '', pick: () => this.setState({ step: N, tab: 'res' }), style: base + 'margin-left:auto;' + (inOv && tab !== 'cases' ? 'background:#1D4ED8;color:#FFFFFF' : 'background:#EFF6FF;color:#1D4ED8') });
     out.push({ label: 'Cases (' + nb + ')', tip: '', pick: () => this.setState({ step: N, tab: 'cases' }), style: base + (inOv && tab === 'cases' ? 'background:#1D4ED8;color:#FFFFFF' : 'background:#EFF6FF;color:#1D4ED8') });
     return out;
   }
+  blkLines(a) { return a.map((l) => Object.assign({}, l, { vs: String(l.value).length > 14 ? 'text-align:right;flex:0 1 55%' : 'white-space:nowrap' })); }
   checkHash() { try { const h = window.location.hash || ''; if (h.indexOf('#p=') === 0) { this.setState({ screen: 'recv', home: false, help: false, rv: { blob: h.slice(3), code: '' } }); window.history.replaceState(null, '', window.location.pathname + window.location.search); } } catch (e) {} }
   siteUrl() { return 'https://tychris971.github.io/Disr/'; }
   qrMatrix(text) {
@@ -2499,6 +2548,15 @@ QRCode.createBytes = function(buffer, rsBlocks) {
       const tab = this.state.tab, sec = this.section(tab, r), first = s.findIndex((x) => x.sec === tab);
       const names = [['rev', 'Revenus'], ['fr', 'Frais'], ['immo', 'Immo'], ['cap', 'Épargne'], ['res', 'Résultat'], ['cases', 'Cases']];
       Object.assign(vals, { secName: sec.name, cardLabel: sec.cardLabel, cardValue: sec.cardValue, cardSub: sec.cardSub, lines: sec.lines, hasAlerts: tab === 'res' && r.alerts.length > 0, alerts: r.alerts, isResTab: tab === 'res', isProtOv: tab === 'res' && !!this.state.prot, lockNow: () => this.lock(), reset: () => this.setState({ v: {}, scen: [{ id: 1, name: 'Ma situation', v: {} }], cur: 1, sel: [], step: 0, tab: 'res', edited: false }), editLabel: tab === 'cases' ? 'Modifier mes réponses' : first >= 0 ? 'Modifier : ' + sec.name.toLowerCase() : 'Ajouter des revenus', edit: () => this.setState({ step: Math.max(0, first), edited: first >= 0 }) });
+      { const bl = !!vals.showTopTabs && tab !== 'cases'; vals.isBlocks = bl; vals.notBlocks = !bl; vals.heroLines = []; vals.blocks = [];
+        if (bl) { vals.padX = vals.padTab; vals.secName = 'Résultat'; const rs = this.section('res', r); Object.assign(vals, { cardLabel: rs.cardLabel, cardValue: rs.cardValue, cardSub: rs.cardSub, hasAlerts: r.alerts.length > 0, isProtOv: !!this.state.prot });
+          const want = ['Impôt au barème (après taux effectif)', 'Décote', 'Réductions d\u2019impôt', 'Crédits d\u2019impôt', 'Impôt sur le revenu net', 'Prélèvements sociaux à payer', 'Déjà payé (prélèvement, acomptes − avance)', 'Taux moyen', 'Tranche marginale'];
+          vals.heroLines = rs.lines.filter((l) => l.isLine && want.indexOf(l.label) >= 0).map((l) => ({ label: l.label.replace(' (après taux effectif)', '').replace(' (prélèvement, acomptes − avance)', ''), value: l.value }));
+          const firstOf = (k) => s.findIndex((x) => x.sec === k);
+          vals.blocks = [['rev', 'Revenus'], ['fr', 'Frais'], ['immo', 'Immo'], ['cap', 'Épargne'], ['cases', 'Cases']].map(([id]) => { const x = this.section(id, r), f = id === 'cases' ? -1 : firstOf(id), none = id !== 'cases' && f < 0; let ln = this.blkLines(x.lines || []).filter((l) => !l.isLine || !/^[−-]?\s?0\s€$/.test(String(l.value).replace(/\u202f|\u00a0/g, ' '))); const more = id === 'cases' && ln.filter((l) => l.isLine).length > 8; if (id === 'cases') { let c = 0; ln = ln.filter((l) => (l.isLine ? ++c <= 8 : c < 8)); }
+            return { name: x.name, value: none ? '' : x.cardValue, valColor: id === 'cases' ? '#1D4ED8' : '#0F172A', sub: x.cardSub, lines: none ? [] : ln, actLabel: id === 'cases' ? (more ? 'Voir toutes les cases ›' : 'Voir la liste des cases ›') : none ? 'Ajouter ›' : 'Modifier ›', act: () => (id === 'cases' ? this.setState({ tab: 'cases' }) : this.setState({ step: none ? 0 : f, edited: true })) }; });
+          const rd = firstOf('res'); vals.blocks.splice(4, 0, { name: 'Réductions, charges et déjà payé', value: '', valColor: '#0F172A', sub: 'Dons, emploi à domicile, garde d\u2019enfants, scolarité, PER, pensions, prélèvement à la source.', lines: this.blkLines(rs.lines).filter((l) => l.isLine && !/^[−-]?\s?0\s€$/.test(String(l.value).replace(/\u202f|\u00a0/g, ' ')) && ['Réductions d\u2019impôt', 'Crédits d\u2019impôt', 'Déjà payé (prélèvement, acomptes − avance)'].indexOf(l.label) >= 0), actLabel: 'Modifier ›', act: () => this.setState({ step: Math.max(0, rd), edited: true }) });
+        } }
       vals.tabs = names.map((t) => ({ label: t[1], pick: () => this.setState({ tab: t[0] }), style: 'border:0;background:transparent;padding:12px 0;min-height:44px;font-size:11px;' + (t[0] === tab ? 'font-weight:700;color:#1D4ED8;box-shadow:inset 0 3px 0 #1D4ED8' : 'color:#475569') }));
     }
     return vals;
