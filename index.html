@@ -19,7 +19,7 @@ button{-webkit-tap-highlight-color:transparent}
 <body>
 <div id="app"></div>
 <template id="tpl">
-<div id="root" style="width:100%;max-width:520px;margin:0 auto;height:100vh;height:100dvh;box-sizing:border-box;position:relative;background:#F4F5F7;color:#0F172A;display:flex;flex-direction:column">
+<div id="root" style="width:100%;max-width:520px;margin:0 auto;height:100vh;height:100dvh;box-sizing:border-box;position:relative;background:#F4F5F7;color:#0F172A;display:flex;flex-direction:column;max-width:{{rootMax}}">
 
   <sc-if value="{{inHome}}">
     <div style="flex:1;overflow:auto;padding:34px 22px 24px;display:flex;flex-direction:column;gap:20px">
@@ -218,7 +218,7 @@ button{-webkit-tap-highlight-color:transparent}
   </sc-if>
 
   <sc-if value="{{inWizard}}">
-    <div style="padding:22px 20px 10px;display:flex;align-items:center;gap:10px">
+    <div style="padding:22px {{padX}} 10px;display:flex;align-items:center;gap:10px">
       <button data-on-click="{{prev}}" aria-label="Étape précédente" style="width:44px;height:44px;border-radius:12px;border:1px solid #CBD5E1;background:#FFFFFF;color:#0F172A;display:flex;align-items:center;justify-content:center">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
@@ -227,7 +227,14 @@ button{-webkit-tap-highlight-color:transparent}
         <div style="height:6px;border-radius:3px;background:#E2E8F0"><div style="height:6px;border-radius:3px;background:#1D4ED8;width:{{progress}}"></div></div>
       </div>
     </div>
-    <div style="flex:1;overflow:auto;padding:6px 20px 16px;display:flex;flex-direction:column;gap:16px">
+    <sc-if value="{{showTopTabs}}">
+      <nav aria-label="Sections" style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:#FFFFFF;border-bottom:1px solid #E2E8F0;padding:10px {{padTab}}">
+        <sc-for list="{{topTabs}}" as="t">
+          <button data-on-click="{{t.pick}}" title="{{t.tip}}" style="{{t.style}}">{{t.label}}</button>
+        </sc-for>
+      </nav>
+    </sc-if>
+    <div style="flex:1;overflow:auto;padding:{{bodyTop}} {{padX}} 16px;display:flex;flex-direction:column;gap:16px">
       <div style="display:flex;flex-direction:column;gap:6px">
         <span style="font-size:13px;font-weight:600;color:#1D4ED8">{{title}}</span>
         <h1 style="margin:0;font-size:23px;line-height:1.25;font-weight:700">{{question}}</h1>
@@ -291,7 +298,7 @@ button{-webkit-tap-highlight-color:transparent}
         <span>Solde estimé à ce stade</span><b style="font-size:16px">{{estimate}}</b>
       </div>
     </div>
-    <div style="padding:12px 20px 26px;display:flex;flex-direction:column;gap:8px">
+    <div style="padding:12px {{padX}} 26px;display:flex;flex-direction:column;gap:8px">
       <button data-on-click="{{next}}" style="width:100%;border:0;border-radius:14px;padding:16px;font-size:16px;font-weight:600;background:#1D4ED8;color:#FFFFFF">{{nextLabel}}</button>
       <sc-if value="{{canBackToOverview}}">
         <button data-on-click="{{toOverview}}" style="width:100%;border:1px solid #CBD5E1;border-radius:14px;padding:14px;font-size:15px;font-weight:600;background:#FFFFFF;color:#0F172A">Retour à la synthèse</button>
@@ -300,13 +307,20 @@ button{-webkit-tap-highlight-color:transparent}
   </sc-if>
 
   <sc-if value="{{inOverview}}">
-    <div style="padding:26px 20px 8px;display:flex;flex-direction:column;gap:2px">
+    <sc-if value="{{showTopTabs}}">
+      <nav aria-label="Sections" style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:#FFFFFF;border-bottom:1px solid #E2E8F0;padding:10px {{padTab}}">
+        <sc-for list="{{topTabs}}" as="t">
+          <button data-on-click="{{t.pick}}" title="{{t.tip}}" style="{{t.style}}">{{t.label}}</button>
+        </sc-for>
+      </nav>
+    </sc-if>
+    <div style="padding:26px {{padX}} 8px;display:flex;flex-direction:column;gap:2px">
       <span style="font-size:13px;color:#475569">Synthèse · impôt 2026 sur les revenus 2025</span>
       <h1 style="margin:0;font-size:26px;font-weight:700">{{secName}}</h1>
       <button data-on-click="{{openScen}}" style="align-self:flex-start;margin-top:6px;border:1px solid #BFDBFE;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;background:#EFF6FF;color:#1D4ED8">Scénario : {{curName}} · Comparer ›</button>
       <button data-on-click="{{openShare}}" style="align-self:flex-start;margin-top:6px;border:1px solid #BBF7D0;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;background:#F0FDF4;color:#166534">Partager avec mon conjoint ›</button>
     </div>
-    <div style="flex:1;overflow:auto;padding:10px 20px 16px;display:flex;flex-direction:column;gap:14px">
+    <div style="flex:1;overflow:auto;padding:10px {{padX}} 16px;display:flex;flex-direction:column;gap:14px">
       <div style="background:#0F172A;color:#FFFFFF;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:6px">
         <span style="font-size:13px;color:#CBD5E1">{{cardLabel}}</span>
         <span style="font-size:36px;font-weight:700;letter-spacing:-1px">{{cardValue}}</span>
@@ -337,11 +351,13 @@ button{-webkit-tap-highlight-color:transparent}
       </sc-if>
       <span style="font-size:12px;color:#475569;line-height:1.5">{{rulesLabel}}. Estimation qui ne remplace pas le simulateur officiel de impots.gouv.fr.</span>
     </div>
+    <sc-if value="{{notTopTabs}}">
     <nav style="background:#FFFFFF;border-top:1px solid #E2E8F0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 4px 22px">
       <sc-for list="{{tabs}}" as="t">
         <button data-on-click="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
       </sc-for>
     </nav>
+    </sc-if>
   </sc-if>
   <sc-if value="{{showHelpBtn}}">
     <button data-on-click="{{openHelp}}" aria-label="Ouvrir l'aide" style="position:absolute;right:16px;bottom:{{helpBtnBottom}};width:52px;height:52px;border-radius:26px;border:0;background:#0F172A;color:#FFFFFF;font-size:22px;font-weight:700;box-shadow:0 6px 18px rgba(15,23,42,0.25);z-index:5">?</button>
@@ -436,6 +452,7 @@ class Component extends DCLogic {
   componentDidMount() {
     try { const s = window.localStorage.getItem(this.SK); if (s) { const o = JSON.parse(s); if (o.enc) this.setState({ locked: true, prot: true }); else this.setState(this.fromData(o)); } } catch (e) {}
     this.checkHash(); try { window.addEventListener('hashchange', () => this.checkHash()); } catch (e) {}
+    this.setState({ wide: this.isWide() }); try { window.addEventListener('resize', () => { const w = this.isWide(); if (w !== !!this.state.wide) this.setState({ wide: w }); }); } catch (e) {}
     this.ready = true;
   }
   componentDidUpdate() {
@@ -621,6 +638,23 @@ class Component extends DCLogic {
       ['app', 'Comment repartir de zéro ?', 'Onglet Résultat, « Effacer toutes mes réponses », ou « Nouvelle saisie » sur la page d\u2019accueil.', 'effacer recommencer zero reset', ''],
       ['app', 'Les règles sont-elles à jour ?', 'Les montants et barèmes sont vérifiés chaque année sur les sources officielles. La date de vérification est indiquée en bas de la synthèse.', 'a jour regles annee loi finances', '']
     ];
+  }
+  isWide() { try { return !!document.getElementById('root') && window.innerWidth >= 768; } catch (e) { return false; } }
+  topTabs(s, N, step, r) {
+    const inOv = step >= N, tab = this.state.tab, secs = [['rev', 'Revenus'], ['fr', 'Frais'], ['immo', 'Immo'], ['cap', 'Épargne'], ['red', 'Réductions']], curSec = inOv ? null : s[step].sec;
+    const base = 'border:0;border-radius:10px;padding:9px 13px;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;';
+    const out = secs.map(([id, label]) => {
+      const key = id === 'red' ? 'res' : id, idx = []; s.forEach((x, i) => { if (x.sec === key) idx.push(i); });
+      const none = idx.length === 0, cur = inOv ? (tab === id) : curSec === key, done = !none && (inOv || idx[idx.length - 1] < step) && !cur;
+      const overviewSec = inOv && id !== 'red';
+      const pick = () => { if (overviewSec) return this.setState({ tab: id }); if (none) return this.setState({ step: 0, edited: inOv || this.state.edited }); this.setState({ step: idx[0], edited: inOv || this.state.edited }); };
+      const style = base + (cur ? 'background:#1D4ED8;color:#FFFFFF' : none ? 'background:transparent;color:#94A3B8;font-weight:500' : 'background:transparent;color:#334155');
+      return { label: label + (none ? ' · non concerné' : done ? ' ✓' : ''), tip: none ? 'Vous avez répondu que cela ne vous concerne pas. Touchez pour modifier.' : '', pick, style };
+    });
+    let nb = 0; try { nb = this.section('cases', r).lines.filter((l) => l.isLine).length; } catch (e) {}
+    out.push({ label: 'Résultat · ' + this.eur(r.solde), tip: '', pick: () => this.setState({ step: N, tab: 'res' }), style: base + 'margin-left:auto;' + (inOv && tab === 'res' ? 'background:#1D4ED8;color:#FFFFFF' : 'background:#EFF6FF;color:#1D4ED8') });
+    out.push({ label: 'Cases (' + nb + ')', tip: '', pick: () => this.setState({ step: N, tab: 'cases' }), style: base + (inOv && tab === 'cases' ? 'background:#1D4ED8;color:#FFFFFF' : 'background:#EFF6FF;color:#1D4ED8') });
+    return out;
   }
   checkHash() { try { const h = window.location.hash || ''; if (h.indexOf('#p=') === 0) { this.setState({ screen: 'recv', home: false, help: false, rv: { blob: h.slice(3), code: '' } }); window.history.replaceState(null, '', window.location.pathname + window.location.search); } } catch (e) {} }
   siteUrl() { return 'https://tychris971.github.io/Disr/'; }
@@ -2363,6 +2397,7 @@ QRCode.createBytes = function(buffer, rsBlocks) {
     const sel = 'border-radius:12px;padding:12px 15px;font-size:14px;font-weight:600;background:#EEF2FF;border:2px solid #1D4ED8;color:#1E3A8A;text-align:left';
     const uns = 'border-radius:12px;padding:13px 16px;font-size:14px;background:#FFFFFF;border:1px solid #CBD5E1;color:#0F172A;text-align:left';
     const KP = this.params(), vals = { rulesLabel: 'Règles : ' + KP.annee + ', vérifiées le ' + KP.verifie.split('-').reverse().join('/'), inWizard: step < N, inOverview: step >= N, estimate: this.eur(r.solde), prev: () => go(step - 1), toOverview: () => go(N), canBackToOverview: this.state.edited };
+    { const wt = !!this.state.wide && !this.state.home && !this.state.screen && !this.state.locked; vals.showTopTabs = wt; vals.notTopTabs = !wt; vals.rootMax = wt ? '100%' : '520px'; vals.padX = wt ? 'max(24px, calc((100% - 760px) / 2))' : '20px'; vals.bodyTop = wt ? '22px' : '6px'; vals.padTab = wt ? 'max(24px, calc((100% - 1040px) / 2))' : '20px'; vals.topTabs = wt ? this.topTabs(s, N, step, r) : []; }
     { const st = this.state, all = this.faq(), norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ');
       const stop = ' le la les un une des de du d l a au aux et ou en est c ce que qui quoi quel quelle je j mon ma mes on il elle pour par sur dans avec sans y ai suis comment combien faut dois pas ne se sa son '; const toks = norm(st.hq).split(/\s+/).filter((w) => w.length > 1 && stop.indexOf(' ' + w + ' ') < 0);
       const curF = !st.home && !st.screen && step < N && s[step] ? (s[step].fields || []).map((f) => f.id || '') : [];
@@ -2373,7 +2408,7 @@ QRCode.createBytes = function(buffer, rsBlocks) {
       else if (st.hTheme) { items = all.map((x, i) => [x, i]).filter((z) => z[0][0] === st.hTheme).map((z) => item(z[0], z[1])); head = ''; }
       else { const ctx = all.map((x, i) => [x, i]).filter((z) => z[0][4] && curF.some((f) => f.indexOf(z[0][4]) === 0)).slice(0, 5); items = ctx.map((z) => item(z[0], z[1])); head = items.length ? 'Pour cette étape' : ''; }
       const TH = [['fam', 'Famille et parts'], ['sal', 'Salaires, retraites, chômage'], ['fr', 'Frais réels'], ['immo', 'Loyers et immobilier'], ['etr', 'Revenus de l\u2019étranger'], ['cap', 'Épargne et placements'], ['red', 'Réductions et crédits d\u2019impôt'], ['pay', 'Paiement et prélèvement à la source'], ['app', 'L\u2019appli et la confidentialité']];
-      Object.assign(vals, { helpOpen: !!st.help, showHelpBtn: !st.help, helpBtnBottom: !st.home && !st.screen && step >= N ? '96px' : (st.home ? '24px' : '110px'), openHelp: () => this.setState({ help: true, hq: '', hOpen: -1, hTheme: '' }), closeHelp: () => this.setState({ help: false }),
+      Object.assign(vals, { helpOpen: !!st.help, showHelpBtn: !st.help, helpBtnBottom: !st.home && !st.screen && step >= N && !vals.showTopTabs ? '96px' : (st.home ? '24px' : '110px'), openHelp: () => this.setState({ help: true, hq: '', hOpen: -1, hTheme: '' }), closeHelp: () => this.setState({ help: false }),
         hq: st.hq, onHq: (ev) => this.setState({ hq: ev.target.value, hOpen: -1, hTheme: '' }), hItems: items, helpHead: st.hTheme && !toks.length ? (TH.find((t) => t[0] === st.hTheme) || ['', ''])[1] : head, hasHelpHead: !!(head || (st.hTheme && !toks.length)), noResult: noRes, showThemes: !toks.length,
         themes: TH.map((t) => ({ label: (t[0] === st.hTheme ? '▾ ' : '▸ ') + t[1], pick: () => this.setState({ hTheme: t[0] === st.hTheme ? '' : t[0], hOpen: -1 }), style: 'width:100%;text-align:left;border-radius:12px;padding:13px 14px;font-size:14px;font-weight:600;' + (t[0] === st.hTheme ? 'background:#EEF2FF;border:2px solid #1D4ED8;color:#1E3A8A' : 'background:#FFFFFF;border:1px solid #E2E8F0;color:#0F172A') })) }); }
     vals.inHome = !!this.state.home; vals.homeTag = KP.annee.replace('Impôt ', 'Impôt ').replace(' sur les revenus ', ' · revenus ');
